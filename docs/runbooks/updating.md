@@ -59,6 +59,8 @@ Then deploy the reverted lock.
 ## Notes
 
 - `flake.nix` and its `flake.lock` change go in the **same commit**.
-- Only `nixpkgs-unstable` moves immich; `nixpkgs` moves every other host.
-- To hold one package back, overlay it from a second pinned input rather than
-  splitting the channel.
+- `nixpkgs` builds every host whose `meta.nix` sets `channel = "stable"`.
+- A host goes on `channel = "unstable"` only when its NixOS module, not just its
+  package, must be newer.
+- A single newer package comes from the `pkgs-unstable` module argument: name it
+  in the module header and use `pkgs-unstable.<name>`.

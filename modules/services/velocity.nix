@@ -1,8 +1,8 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
+  pkgs-unstable,
   ...
 }:
 let
@@ -22,7 +22,7 @@ let
     '';
   };
 
-  package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.velocity;
+  package = pkgs-unstable.velocity;
 
   server-icon = pkgs.fetchurl {
     url = "https://i.ibb.co/0VG0xybf/server-icon.png";
