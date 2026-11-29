@@ -204,10 +204,10 @@ in
       privateKeyFile = config.sops.secrets."wireguard/privateKey".path;
       # DNS deliberately unset here: split-DNS is handled declaratively by dnsmasq
       postUp = [
-        "${pkgs.iproute2}/bin/ip route replace ${mgmtNet} via ${lanGateway} dev ${lanInterface}"
+        "${lib.getExe' pkgs.iproute2 "ip"} route replace ${mgmtNet} via ${lanGateway} dev ${lanInterface}"
       ];
       preDown = [
-        "${pkgs.iproute2}/bin/ip route del ${mgmtNet}"
+        "${lib.getExe' pkgs.iproute2 "ip"} route del ${mgmtNet}"
       ];
       peers = [
         {

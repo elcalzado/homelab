@@ -19,7 +19,7 @@ let
     inherit jre;
     jdk = pkgs.openjdk21;
   };
-  jsvcBin = lib.getExe jsvc;
+  jsvcBin = lib.getExe' jsvc "jsvc";
   mongodBin = lib.getExe' pkgs.mongodb-ce "mongod";
 
   classpath = "${pkgs.commons-daemon}/share/java/*:${omadaHome}/lib/*:${omadaHome}/properties";

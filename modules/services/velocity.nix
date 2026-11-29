@@ -34,7 +34,7 @@ in
     services.velocity = {
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
-        ExecStart = "${package}/bin/velocity";
+        ExecStart = lib.getExe' package "velocity";
         ExecStartPre = lib.getExe mergeConfig;
         User = "velocity";
         Group = "velocity";

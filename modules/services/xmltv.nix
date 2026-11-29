@@ -28,7 +28,7 @@ let
       hash = "sha256-edfg18E8BSBZy5OVL0T5F/SmNiSlbHZeQH/a9XCSDnE=";
     };
     postPatch = ''
-      substituteInPlace t/test_tv_imdb.t --replace-fail "/bin/cp" "${pkgs.coreutils}/bin/cp"
+      substituteInPlace t/test_tv_imdb.t --replace-fail "/bin/cp" "${lib.getExe' pkgs.coreutils "cp"}"
       substituteInPlace grab/zz_sdjson/tv_grab_zz_sdjson \
         --replace-fail ${lib.escapeShellArg programIdLine} ${lib.escapeShellArg airDateEpisodeForGenericShows}
     '';
@@ -81,8 +81,8 @@ in
         StateDirectoryMode = "0755";
         UMask = "0022";
         LoadCredential = "config:${config.sops.templates."tv_grab_zz_sdjson.conf".path}";
-        ExecStart = "${xmltv}/bin/tv_grab_zz_sdjson --config-file %d/config --days ${toString guideDays} --quiet --output ${guideFile}.new";
-        ExecStartPost = "${pkgs.coreutils}/bin/mv ${guideFile}.new ${guideFile}";
+        ExecStart = "${lib.getExe' xmltv "tv_grab_zz_sdjson"} --config-file %d/config --days ${toString guideDays} --quiet --output ${guideFile}.new";
+        ExecStartPost = "${lib.getExe' pkgs.coreutils "mv"} ${guideFile}.new ${guideFile}";
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectHome = true;
