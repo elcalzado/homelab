@@ -147,10 +147,16 @@ in
   };
 
   systemd = {
-    tmpfiles.rules = [
-      "d /var/log/qbittorrent 0755 ${config.services.qbittorrent.user} ${config.services.qbittorrent.group} -"
-      "d ${profileDir}/qBittorrent/config 0755 ${config.services.qbittorrent.user} ${config.services.qbittorrent.group} -"
-    ];
+    tmpfiles.settings.qbittorrent = {
+      "/var/log/qbittorrent".d = {
+        mode = "0755";
+        inherit (config.services.qbittorrent) user group;
+      };
+      "${profileDir}/qBittorrent/config".d = {
+        mode = "0755";
+        inherit (config.services.qbittorrent) user group;
+      };
+    };
 
     services = {
       qbittorrent = {

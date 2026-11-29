@@ -28,10 +28,18 @@ in
     };
   };
 
-  systemd.tmpfiles.rules = [
-    "d ${stateDir} 0700 root root -"
-    "d ${dataDir}  0700 root root -"
-  ];
+  systemd.tmpfiles.settings.portainer = {
+    "${stateDir}".d = {
+      mode = "0700";
+      user = "root";
+      group = "root";
+    };
+    "${dataDir}".d = {
+      mode = "0700";
+      user = "root";
+      group = "root";
+    };
+  };
 
   homelab.backup.jobs.portainer = {
     at = "01:00";

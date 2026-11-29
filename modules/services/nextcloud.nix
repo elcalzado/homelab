@@ -32,9 +32,11 @@ in
   };
 
   systemd = {
-    tmpfiles.rules = [
-      "d ${dataDir} 0770 nextcloud nextcloud -"
-    ];
+    tmpfiles.settings.nextcloud."${dataDir}".d = {
+      mode = "0770";
+      user = "nextcloud";
+      group = "nextcloud";
+    };
 
     services = {
       phpfpm-nextcloud.unitConfig.RequiresMountsFor = [ mountDir ];

@@ -24,7 +24,7 @@ in
   };
 
   systemd = {
-    tmpfiles.settings.immich.${mediaLocation}.e.mode = lib.mkForce "0770";
+    tmpfiles.settings.immich."${mediaLocation}".e.mode = lib.mkForce "0770";
 
     services = {
       immich-server = {

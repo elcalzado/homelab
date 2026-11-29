@@ -111,27 +111,88 @@ in
   };
 
   systemd = {
-    tmpfiles.rules = [
-      "d  /opt/tplink                              0755 root         root         -"
-      "d  ${omadaHome}                             0755 ${omadaUser} ${omadaUser} -"
-      "d  ${omadaHome}/bin                         0755 ${omadaUser} ${omadaUser} -"
-      "d  ${omadaHome}/lib                         0755 ${omadaUser} ${omadaUser} -"
-      "d  ${omadaHome}/properties                  0750 ${omadaUser} ${omadaUser} -"
-      "L+ ${omadaHome}/bin/mongod                  - - - - ${mongodBin}"
-      "L+ ${omadaHome}/data                        - - - - ${stateDir}/data"
-      "L+ ${omadaHome}/logs                        - - - - ${stateDir}/logs"
-      "L+ ${omadaHome}/work                        - - - - ${stateDir}/work"
-      "d  ${stateDir}                              0750 ${omadaUser} ${omadaUser} -"
-      "d  ${stateDir}/data                         0750 ${omadaUser} ${omadaUser} -"
-      "d  ${stateDir}/logs                         0750 ${omadaUser} ${omadaUser} -"
-      "d  ${stateDir}/work                         0750 ${omadaUser} ${omadaUser} -"
-      "L+ ${stateDir}/data/html                    - - - - ${omada-controller}/data/html"
-      "L+ ${stateDir}/data/static                  - - - - ${omada-controller}/data/static"
+    tmpfiles.settings.omada = {
+      "/opt/tplink".d = {
+        mode = "0755";
+        user = "root";
+        group = "root";
+      };
+      "${omadaHome}".d = {
+        mode = "0755";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${omadaHome}/bin".d = {
+        mode = "0755";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${omadaHome}/lib".d = {
+        mode = "0755";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${omadaHome}/properties".d = {
+        mode = "0750";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${omadaHome}/bin/mongod"."L+" = {
+        argument = mongodBin;
+      };
+      "${omadaHome}/data"."L+" = {
+        argument = "${stateDir}/data";
+      };
+      "${omadaHome}/logs"."L+" = {
+        argument = "${stateDir}/logs";
+      };
+      "${omadaHome}/work"."L+" = {
+        argument = "${stateDir}/work";
+      };
+      "${stateDir}".d = {
+        mode = "0750";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${stateDir}/data".d = {
+        mode = "0750";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${stateDir}/logs".d = {
+        mode = "0750";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${stateDir}/work".d = {
+        mode = "0750";
+        user = omadaUser;
+        group = omadaUser;
+      };
+      "${stateDir}/data/html"."L+" = {
+        argument = "${omada-controller}/data/html";
+      };
+      "${stateDir}/data/static"."L+" = {
+        argument = "${omada-controller}/data/static";
+      };
       # log4j2 tracks the store read-only; omada.properties is a writable copy the controller rewrites
-      "C  ${omadaHome}/properties/omada.properties  0640 ${omadaUser} ${omadaUser} - ${omada-controller}/properties/omada.properties"
-      "L+ ${omadaHome}/properties/log4j2.properties - - - - ${omada-controller}/properties/log4j2.properties"
-    ]
-    ++ map (d: "d ${stateDir}/data/${d} 0750 ${omadaUser} ${omadaUser} -") dataDirs;
+      "${omadaHome}/properties/omada.properties".C = {
+        mode = "0640";
+        user = omadaUser;
+        group = omadaUser;
+        argument = "${omada-controller}/properties/omada.properties";
+      };
+      "${omadaHome}/properties/log4j2.properties"."L+" = {
+        argument = "${omada-controller}/properties/log4j2.properties";
+      };
+    }
+    // lib.genAttrs (map (d: "${stateDir}/data/${d}") dataDirs) (_: {
+      d = {
+        mode = "0750";
+        user = omadaUser;
+        group = omadaUser;
+      };
+    });
 
     services.omada = {
       description = "TP-Link Omada SDN Controller";
