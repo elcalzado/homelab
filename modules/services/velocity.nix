@@ -7,7 +7,7 @@
 }:
 let
   dataDir = "/var/lib/velocity";
-  overridesFile = ../../configs/velocity/velocity-overrides.toml;
+  overridesFile = ../../configs/velocity/velocity.toml;
 
   mergeConfig = pkgs.writeShellApplication {
     name = "velocity-merge-config";

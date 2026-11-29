@@ -14,8 +14,6 @@
     defaults.email = "060f4ce11d3b1417b63b052e2237079adfb6f50b39e0d22e0d18e5337e7f3821@guster.xyz";
 
     certs."guster.xyz" = {
-      group = config.services.caddy.group;
-
       domain = "guster.xyz";
       extraDomainNames = [ "*.guster.xyz" ];
       dnsProvider = "cloudflare";
