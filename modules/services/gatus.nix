@@ -225,11 +225,6 @@ in
         })
 
         (web {
-          name = "glance";
-          group = "management";
-          url = "http://glance.home.arpa:8080";
-        })
-        (web {
           name = "portainer";
           group = "management";
           url = "https://portainer.home.arpa:9443";

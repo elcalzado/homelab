@@ -33,7 +33,6 @@ from one definition.
 | manager        | `10.0.10.2`   | RPI      |
 | mainsail       | `10.0.30.4`   | RPI      |
 | qbittorrent    | `10.0.30.5`   | VM       |
-| glance         | `10.0.30.6`   | LXC      |
 | jellyfin       | `10.0.30.7`   | VM       |
 | servarr        | `10.0.30.8`   | VM       |
 | immich         | `10.0.30.9`   | VM       |
