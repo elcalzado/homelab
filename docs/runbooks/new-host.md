@@ -18,7 +18,7 @@ Identity + which modules it pulls in. No platform details.
 { ... }:
 {
   imports = [
-    ../../modules/common.nix
+    ../../modules/default.nix
     ../../modules/services/<name>.nix
   ];
 
@@ -60,7 +60,7 @@ pct enter <ctid>
 source /etc/set-environment
 ```
 
-SSH will be set up when the build is finished using the public key(s) in common.nix
+SSH will be set up when the build is finished using the public key(s) in default.nix
 
 ### 2b. First build
 

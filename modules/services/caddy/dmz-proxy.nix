@@ -3,6 +3,10 @@ let
   domain = "guster.xyz";
 in
 {
+  imports = [
+    ./default.nix
+  ];
+
   services.caddy = {
     virtualHosts = {
       "coolify.guster.xyz".extraConfig = ''

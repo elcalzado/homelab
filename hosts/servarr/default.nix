@@ -1,7 +1,6 @@
-{ ... }:
-{
+_: {
   imports = [
-    ../../modules/common.nix
+    ../../modules/default.nix
     ../../modules/services/prowlarr.nix
     ../../modules/services/flaresolverr.nix
     ../../modules/services/sonarr.nix

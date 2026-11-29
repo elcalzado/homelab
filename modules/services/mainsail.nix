@@ -10,20 +10,25 @@ _: {
       hostName = "0.0.0.0";
     };
 
-    moonraker.enable = true;
-    klipper.enable = true;
+    moonraker = {
+      enable = true;
+      group = "klipper";
+    };
+
+    klipper = {
+      enable = true;
+      user = "klipper";
+      group = "klipper";
+    };
   };
 
-  users.groups.klipper = { };
-  users.users.klipper = {
-    isSystemUser = true;
-    group = "klipper";
+  users = {
+    groups.klipper = { };
+    users.klipper = {
+      isSystemUser = true;
+      group = "klipper";
+    };
   };
-
-  services.klipper.user = "klipper";
-  services.klipper.group = "klipper";
-
-  services.moonraker.group = "klipper";
 
   networking.firewall.allowedTCPPorts = [ 80 ];
 }

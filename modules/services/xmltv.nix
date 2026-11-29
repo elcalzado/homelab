@@ -28,7 +28,7 @@ let
       hash = "sha256-edfg18E8BSBZy5OVL0T5F/SmNiSlbHZeQH/a9XCSDnE=";
     };
     postPatch = ''
-      substituteInPlace t/test_tv_imdb.t --replace-fail "/bin/cp" "${pkgs.coreutils}/bin/cp"
+      substituteInPlace t/test_tv_imdb.t --replace-fail "/bin/cp" "${lib.getExe' pkgs.coreutils "cp"}"
       substituteInPlace grab/zz_sdjson/tv_grab_zz_sdjson \
         --replace-fail ${lib.escapeShellArg programIdLine} ${lib.escapeShellArg airDateEpisodeForGenericShows}
     '';
@@ -67,50 +67,54 @@ in
     };
   };
 
-  sops.secrets = {
-    "schedules-direct/username" = { };
-    "schedules-direct/password" = { };
-    "schedules-direct/lineup" = { };
-  };
+  systemd = {
+    services.xmltv = {
+      description = "Fetch TV guide from Schedules Direct";
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+      environment.HOME = stateDir;
+      serviceConfig = {
+        Type = "oneshot";
+        User = "xmltv";
+        Group = "xmltv";
+        StateDirectory = "xmltv";
+        StateDirectoryMode = "0755";
+        UMask = "0022";
+        LoadCredential = "config:${config.sops.templates."tv_grab_zz_sdjson.conf".path}";
+        ExecStart = "${lib.getExe' xmltv "tv_grab_zz_sdjson"} --config-file %d/config --days ${toString guideDays} --quiet --output ${guideFile}.new";
+        ExecStartPost = "${lib.getExe' pkgs.coreutils "mv"} ${guideFile}.new ${guideFile}";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
+      };
+    };
 
-  sops.templates."tv_grab_zz_sdjson.conf".content = ''
-    cache=${cacheFile}
-    channel-id-format=default
-    previously-shown-format=date
-    username=${config.sops.placeholder."schedules-direct/username"}
-    password=${config.sops.placeholder."schedules-direct/password"}
-    mode=lineup
-    lineup=${config.sops.placeholder."schedules-direct/lineup"}
-  '';
-
-  systemd.services.xmltv = {
-    description = "Fetch TV guide from Schedules Direct";
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    environment.HOME = stateDir;
-    serviceConfig = {
-      Type = "oneshot";
-      User = "xmltv";
-      Group = "xmltv";
-      StateDirectory = "xmltv";
-      StateDirectoryMode = "0755";
-      UMask = "0022";
-      LoadCredential = "config:${config.sops.templates."tv_grab_zz_sdjson.conf".path}";
-      ExecStart = "${xmltv}/bin/tv_grab_zz_sdjson --config-file %d/config --days ${toString guideDays} --quiet --output ${guideFile}.new";
-      ExecStartPost = "${pkgs.coreutils}/bin/mv ${guideFile}.new ${guideFile}";
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectHome = true;
-      ProtectSystem = "strict";
+    timers.xmltv = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "daily";
+        Persistent = true;
+        RandomizedDelaySec = "1h";
+      };
     };
   };
 
-  systemd.timers.xmltv = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "daily";
-      Persistent = true;
-      RandomizedDelaySec = "1h";
+  sops = {
+    secrets = {
+      "schedules-direct/username" = { };
+      "schedules-direct/password" = { };
+      "schedules-direct/lineup" = { };
     };
+
+    templates."tv_grab_zz_sdjson.conf".content = ''
+      cache=${cacheFile}
+      channel-id-format=default
+      previously-shown-format=date
+      username=${config.sops.placeholder."schedules-direct/username"}
+      password=${config.sops.placeholder."schedules-direct/password"}
+      mode=lineup
+      lineup=${config.sops.placeholder."schedules-direct/lineup"}
+    '';
   };
 }

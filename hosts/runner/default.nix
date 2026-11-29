@@ -1,6 +1,6 @@
 _: {
   imports = [
-    ../../modules/common.nix
+    ../../modules/default.nix
     ../../modules/services/runner.nix
   ];
 

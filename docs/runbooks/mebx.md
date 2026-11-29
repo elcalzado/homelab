@@ -10,7 +10,7 @@ Steps for how I configure MEBx on a Lenovo M920q
  - `Press <Ctrl-P> to Enter MEBx`: **Enabled**
 - Press `F10` to save and exit
 
-## Step 1 — MEBx settings
+## Step 2 — MEBx settings
 
 - `Intel AMT Configuration`:
  - `User Consent`: **NONE**

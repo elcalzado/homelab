@@ -12,7 +12,6 @@ on:
           - builder
           - coolify
           - gatus
-          - glance
           - home-assistant
           - immich
           - jellyfin

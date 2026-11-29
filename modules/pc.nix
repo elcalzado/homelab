@@ -8,8 +8,10 @@ in
   ];
 
   boot = {
-    loader.systemd-boot.enable = true;
-    loader.efi.canTouchEfiVariables = true;
+    loader = {
+      systemd-boot.enable = true;
+      efi.canTouchEfiVariables = true;
+    };
 
     initrd.availableKernelModules = [
       "ahci"
@@ -26,8 +28,10 @@ in
 
   hardware = {
     enableRedistributableFirmware = true;
-    cpu.intel.updateMicrocode = lib.mkDefault isx86_64;
-    cpu.amd.updateMicrocode = lib.mkDefault isx86_64;
+    cpu = {
+      intel.updateMicrocode = lib.mkDefault isx86_64;
+      amd.updateMicrocode = lib.mkDefault isx86_64;
+    };
   };
 
   # No disk definitions by default. Each pc host defines real drives in meta.nix.

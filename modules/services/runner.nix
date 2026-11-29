@@ -36,15 +36,6 @@ in
   };
 
   config = {
-    sops.secrets = {
-      "github/runnerToken" = { };
-      "builder/sshKey" = { };
-      "deploy/sshKey" = {
-        owner = "github-runner";
-        mode = "0400";
-      };
-    };
-
     services.github-runners.homelab = {
       enable = true;
       inherit (cfg) url;
@@ -67,13 +58,15 @@ in
       };
     };
 
-    users.users.github-runner = {
-      isSystemUser = true;
-      group = "github-runner";
-      home = "/var/lib/github-runner";
-    };
+    users = {
+      users.github-runner = {
+        isSystemUser = true;
+        group = "github-runner";
+        home = "/var/lib/github-runner";
+      };
 
-    users.groups.github-runner = { };
+      groups.github-runner = { };
+    };
 
     programs.ssh.knownHosts.${cfg.builder.host}.publicKey = cfg.builder.hostKey;
 
@@ -110,6 +103,15 @@ in
           ];
         }
       ];
+    };
+
+    sops.secrets = {
+      "github/runnerToken" = { };
+      "builder/sshKey" = { };
+      "deploy/sshKey" = {
+        owner = "github-runner";
+        mode = "0400";
+      };
     };
   };
 }

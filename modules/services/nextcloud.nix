@@ -21,8 +21,6 @@ in
 
   users.users.nextcloud.extraGroups = [ "documents" ];
 
-  sops.secrets."webui/adminPass" = { };
-
   homelab.backup.jobs.nextcloud = {
     at = "00:00";
     databases = [
@@ -49,4 +47,6 @@ in
     80
     443
   ];
+
+  sops.secrets."webui/adminPass" = { };
 }

@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ lib, pkgs, ... }:
 
 let
   version = "6.2.10.17";
@@ -19,7 +19,7 @@ let
     inherit jre;
     jdk = pkgs.openjdk21;
   };
-  jsvcBin = lib.getExe jsvc;
+  jsvcBin = lib.getExe' jsvc "jsvc";
   mongodBin = lib.getExe' pkgs.mongodb-ce "mongod";
 
   classpath = "${pkgs.commons-daemon}/share/java/*:${omadaHome}/lib/*:${omadaHome}/properties";
@@ -101,11 +101,13 @@ in
     maxAgePaths = [ autoBackupDir ];
   };
 
-  users.groups.${omadaUser} = { };
-  users.users.${omadaUser} = {
-    isSystemUser = true;
-    group = omadaUser;
-    home = stateDir;
+  users = {
+    groups.${omadaUser} = { };
+    users.${omadaUser} = {
+      isSystemUser = true;
+      group = omadaUser;
+      home = stateDir;
+    };
   };
 
   systemd = {

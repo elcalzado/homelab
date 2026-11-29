@@ -1,8 +1,8 @@
 {
   config,
-  pkgs,
   lib,
-  inputs,
+  pkgs,
+  pkgs-unstable,
   ...
 }:
 let
@@ -22,7 +22,7 @@ let
     '';
   };
 
-  package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.velocity;
+  package = pkgs-unstable.velocity;
 
   server-icon = pkgs.fetchurl {
     url = "https://i.ibb.co/0VG0xybf/server-icon.png";
@@ -30,36 +30,27 @@ let
   };
 in
 {
-  systemd.services.velocity = {
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      ExecStart = "${package}/bin/velocity";
-      ExecStartPre = lib.getExe mergeConfig;
-      User = "velocity";
-      Group = "velocity";
-      ProtectSystem = "full";
-      ProtectHome = true;
-      NoNewPrivileges = true;
-      ReadWritePaths = "${dataDir}";
-      StateDirectory = "velocity";
-      LogsDirectory = "velocity";
-      WorkingDirectory = "${dataDir}";
-      Restart = "on-abnormal";
+  systemd = {
+    services.velocity = {
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        ExecStart = lib.getExe' package "velocity";
+        ExecStartPre = lib.getExe mergeConfig;
+        User = "velocity";
+        Group = "velocity";
+        ProtectSystem = "full";
+        ProtectHome = true;
+        NoNewPrivileges = true;
+        ReadWritePaths = "${dataDir}";
+        StateDirectory = "velocity";
+        LogsDirectory = "velocity";
+        WorkingDirectory = "${dataDir}";
+        Restart = "on-abnormal";
+      };
     };
-  };
 
-  systemd.tmpfiles.settings.velocity = {
-    "${dataDir}/server-icon.png"."L+".argument = "${server-icon}";
-  };
-
-  sops = {
-    secrets."velocity/forwardingSecret" = { };
-
-    templates."forwarding.secret" = {
-      content = "${config.sops.placeholder."velocity/forwardingSecret"}";
-      owner = "velocity";
-      group = "velocity";
-      path = "${dataDir}/forwarding.secret";
+    tmpfiles.settings.velocity = {
+      "${dataDir}/server-icon.png"."L+".argument = "${server-icon}";
     };
   };
 
@@ -73,4 +64,15 @@ in
   };
 
   networking.firewall.allowedTCPPorts = [ 25565 ];
+
+  sops = {
+    secrets."velocity/forwardingSecret" = { };
+
+    templates."forwarding.secret" = {
+      content = "${config.sops.placeholder."velocity/forwardingSecret"}";
+      owner = "velocity";
+      group = "velocity";
+      path = "${dataDir}/forwarding.secret";
+    };
+  };
 }

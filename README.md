@@ -1,30 +1,31 @@
 # Homelab
 
-NixOS homelab. Every machine is declared in `flake.nix` and built with:
-```bash
-nixos-rebuild switch --flake .#<output>
-```
+My attempt at at an almost all-NixOS homelab!
 
 ## Design
 Host files (`hosts/`) are platform-agnostic and describe WHAT a machine runs.
 The platform is layered on in `flake.nix`, so each host produces multiple outputs
 from one definition.
 
+Modules (`modules/`) define reusable platform targets for each host and services
+that any host can import. If a service definition has no variants then it lives
+as a flat file within `modules/services`. Otherwise it gets a directory with a
+`default.nix` as the "template".
+
 ## Layout
-- `hosts/`    per-machine config (services + identity, no platform details)
+- `hosts/`    per-machine config
 - `modules/`  shared building blocks
-  - `common.nix`   baseline for every host
+  - `default.nix`  baseline for every host
   - `disk.nix`     disk set up
   - `lxc.nix`      LXC platform adapter
   - `vm.nix`       VM platform adapter
   - `pc.nix`       Bare metal platform adapter
   - `rpi.nix`      Raspberry Pi platform adapter
-  - `services/`    one file per service
-- `configs/`  per-service config templates (rendered by service modules)
-- `scripts/`  per-service helper scripts (embedded into modules)
+  - `services/`    services hosts can import
+- `configs/`  per-service config templates
+- `scripts/`  per-service helper scripts
 - `proxmox/`  Proxmox-host notes + container-creation scripts
-- `truenas/`  NAS-side config the flake doesn't build
-- `docs/`     network map, storage layout, and runbooks
+- `docs/`     runbooks
 
 ## Hosts
 
@@ -33,7 +34,6 @@ from one definition.
 | manager        | `10.0.10.2`   | RPI      |
 | mainsail       | `10.0.30.4`   | RPI      |
 | qbittorrent    | `10.0.30.5`   | VM       |
-| glance         | `10.0.30.6`   | LXC      |
 | jellyfin       | `10.0.30.7`   | VM       |
 | servarr        | `10.0.30.8`   | VM       |
 | immich         | `10.0.30.9`   | VM       |

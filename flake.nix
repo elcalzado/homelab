@@ -43,6 +43,7 @@
           specialArgs = {
             inherit inputs targetConfig nixos-raspberrypi;
             isInstaller = false;
+            pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
           };
         };
 
@@ -183,6 +184,7 @@
                 specialArgs = {
                   inherit inputs targetConfig nixos-raspberrypi;
                   isInstaller = true;
+                  pkgs-unstable = nixpkgs-unstable.legacyPackages.${spec.system};
                 };
                 modules = [
                   ./hosts/${name}
