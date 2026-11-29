@@ -33,6 +33,7 @@ jobs:
   rollback:
     name: rollback ${{ inputs.host }}
     runs-on: [self-hosted, homelab]
+    environment: production
     steps:
       - uses: actions/checkout@v5
       - run: |
