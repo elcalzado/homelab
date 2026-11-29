@@ -85,8 +85,11 @@ in
     };
   };
 
-  # No DHCP by default.
-  networking.useDHCP = lib.mkDefault false;
+  networking = {
+    # No DHCP by default.
+    useDHCP = lib.mkDefault false;
+    nftables.enable = true;
+  };
 
   time.timeZone = "America/New_York";
 
