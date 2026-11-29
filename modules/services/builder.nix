@@ -15,10 +15,12 @@ _: {
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
-  users.users.nixbuilder = {
-    isNormalUser = true;
-    group = "nixbuilder";
-  };
+  users = {
+    users.nixbuilder = {
+      isNormalUser = true;
+      group = "nixbuilder";
+    };
 
-  users.groups.nixbuilder = { };
+    groups.nixbuilder = { };
+  };
 }

@@ -26,11 +26,13 @@ in
   systemd = {
     tmpfiles.settings.immich.${mediaLocation}.e.mode = lib.mkForce "0770";
 
-    services.immich-server = {
-      unitConfig.RequiresMountsFor = [ mediaLocation ];
-      serviceConfig.UMask = lib.mkForce "0007";
-    };
+    services = {
+      immich-server = {
+        unitConfig.RequiresMountsFor = [ mediaLocation ];
+        serviceConfig.UMask = lib.mkForce "0007";
+      };
 
-    services.immich-machine-learning.serviceConfig.UMask = lib.mkForce "0007";
+      immich-machine-learning.serviceConfig.UMask = lib.mkForce "0007";
+    };
   };
 }

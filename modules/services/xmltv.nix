@@ -67,50 +67,54 @@ in
     };
   };
 
-  sops.secrets = {
-    "schedules-direct/username" = { };
-    "schedules-direct/password" = { };
-    "schedules-direct/lineup" = { };
-  };
-
-  sops.templates."tv_grab_zz_sdjson.conf".content = ''
-    cache=${cacheFile}
-    channel-id-format=default
-    previously-shown-format=date
-    username=${config.sops.placeholder."schedules-direct/username"}
-    password=${config.sops.placeholder."schedules-direct/password"}
-    mode=lineup
-    lineup=${config.sops.placeholder."schedules-direct/lineup"}
-  '';
-
-  systemd.services.xmltv = {
-    description = "Fetch TV guide from Schedules Direct";
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    environment.HOME = stateDir;
-    serviceConfig = {
-      Type = "oneshot";
-      User = "xmltv";
-      Group = "xmltv";
-      StateDirectory = "xmltv";
-      StateDirectoryMode = "0755";
-      UMask = "0022";
-      LoadCredential = "config:${config.sops.templates."tv_grab_zz_sdjson.conf".path}";
-      ExecStart = "${xmltv}/bin/tv_grab_zz_sdjson --config-file %d/config --days ${toString guideDays} --quiet --output ${guideFile}.new";
-      ExecStartPost = "${pkgs.coreutils}/bin/mv ${guideFile}.new ${guideFile}";
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectHome = true;
-      ProtectSystem = "strict";
+  sops = {
+    secrets = {
+      "schedules-direct/username" = { };
+      "schedules-direct/password" = { };
+      "schedules-direct/lineup" = { };
     };
+
+    templates."tv_grab_zz_sdjson.conf".content = ''
+      cache=${cacheFile}
+      channel-id-format=default
+      previously-shown-format=date
+      username=${config.sops.placeholder."schedules-direct/username"}
+      password=${config.sops.placeholder."schedules-direct/password"}
+      mode=lineup
+      lineup=${config.sops.placeholder."schedules-direct/lineup"}
+    '';
   };
 
-  systemd.timers.xmltv = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "daily";
-      Persistent = true;
-      RandomizedDelaySec = "1h";
+  systemd = {
+    services.xmltv = {
+      description = "Fetch TV guide from Schedules Direct";
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+      environment.HOME = stateDir;
+      serviceConfig = {
+        Type = "oneshot";
+        User = "xmltv";
+        Group = "xmltv";
+        StateDirectory = "xmltv";
+        StateDirectoryMode = "0755";
+        UMask = "0022";
+        LoadCredential = "config:${config.sops.templates."tv_grab_zz_sdjson.conf".path}";
+        ExecStart = "${xmltv}/bin/tv_grab_zz_sdjson --config-file %d/config --days ${toString guideDays} --quiet --output ${guideFile}.new";
+        ExecStartPost = "${pkgs.coreutils}/bin/mv ${guideFile}.new ${guideFile}";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectHome = true;
+        ProtectSystem = "strict";
+      };
+    };
+
+    timers.xmltv = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = "daily";
+        Persistent = true;
+        RandomizedDelaySec = "1h";
+      };
     };
   };
 }

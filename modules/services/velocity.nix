@@ -30,26 +30,28 @@ let
   };
 in
 {
-  systemd.services.velocity = {
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      ExecStart = "${package}/bin/velocity";
-      ExecStartPre = lib.getExe mergeConfig;
-      User = "velocity";
-      Group = "velocity";
-      ProtectSystem = "full";
-      ProtectHome = true;
-      NoNewPrivileges = true;
-      ReadWritePaths = "${dataDir}";
-      StateDirectory = "velocity";
-      LogsDirectory = "velocity";
-      WorkingDirectory = "${dataDir}";
-      Restart = "on-abnormal";
+  systemd = {
+    services.velocity = {
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        ExecStart = "${package}/bin/velocity";
+        ExecStartPre = lib.getExe mergeConfig;
+        User = "velocity";
+        Group = "velocity";
+        ProtectSystem = "full";
+        ProtectHome = true;
+        NoNewPrivileges = true;
+        ReadWritePaths = "${dataDir}";
+        StateDirectory = "velocity";
+        LogsDirectory = "velocity";
+        WorkingDirectory = "${dataDir}";
+        Restart = "on-abnormal";
+      };
     };
-  };
 
-  systemd.tmpfiles.settings.velocity = {
-    "${dataDir}/server-icon.png"."L+".argument = "${server-icon}";
+    tmpfiles.settings.velocity = {
+      "${dataDir}/server-icon.png"."L+".argument = "${server-icon}";
+    };
   };
 
   sops = {

@@ -101,11 +101,13 @@ in
     maxAgePaths = [ autoBackupDir ];
   };
 
-  users.groups.${omadaUser} = { };
-  users.users.${omadaUser} = {
-    isSystemUser = true;
-    group = omadaUser;
-    home = stateDir;
+  users = {
+    groups.${omadaUser} = { };
+    users.${omadaUser} = {
+      isSystemUser = true;
+      group = omadaUser;
+      home = stateDir;
+    };
   };
 
   systemd = {

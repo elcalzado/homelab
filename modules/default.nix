@@ -52,8 +52,10 @@ in
     ];
   };
 
-  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
-  sops.secrets."guster/passwordHash".neededForUsers = true;
+  sops = {
+    age.keyFile = "/var/lib/sops-nix/key.txt";
+    secrets."guster/passwordHash".neededForUsers = true;
+  };
 
   users = {
     mutableUsers = false;

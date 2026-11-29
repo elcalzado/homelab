@@ -6,51 +6,53 @@ let
   autoBackupStaleAfterHours = 48;
 in
 {
-  # Web UI on :8123
-  services.home-assistant = {
-    enable = true;
-    extraComponents = [
-      "analytics"
-      "google_translate"
-      "met"
-      "radio_browser"
-      "shopping_list"
-      "isal"
-      "zwave_js"
-      "mqtt"
-    ];
-    customComponents = [ pkgs.home-assistant-custom-components.alarmo ];
-    config = {
-      default_config = { };
-      "automation ui" = "!include automations.yaml";
-      homeassistant = {
-        latitude = "!secret latitude";
-        longitude = "!secret longitude";
-        elevation = "!secret elevation";
-        unit_system = "metric";
-        time_zone = "America/New_York";
+  services = {
+    # Web UI on :8123
+    home-assistant = {
+      enable = true;
+      extraComponents = [
+        "analytics"
+        "google_translate"
+        "met"
+        "radio_browser"
+        "shopping_list"
+        "isal"
+        "zwave_js"
+        "mqtt"
+      ];
+      customComponents = [ pkgs.home-assistant-custom-components.alarmo ];
+      config = {
+        default_config = { };
+        "automation ui" = "!include automations.yaml";
+        homeassistant = {
+          latitude = "!secret latitude";
+          longitude = "!secret longitude";
+          elevation = "!secret elevation";
+          unit_system = "metric";
+          time_zone = "America/New_York";
+        };
+        http = {
+          use_x_forwarded_for = true;
+          trusted_proxies = [ "10.0.30.1" ];
+        };
+        recorder.db_url = "postgresql://@/hass";
       };
-      http = {
-        use_x_forwarded_for = true;
-        trusted_proxies = [ "10.0.30.1" ];
-      };
+      extraPackages = ps: with ps; [ psycopg2 ];
     };
-    extraPackages = ps: with ps; [ psycopg2 ];
-    config.recorder.db_url = "postgresql://@/hass";
+
+    postgresql = {
+      enable = true;
+      ensureDatabases = [ "hass" ];
+      ensureUsers = [
+        {
+          name = "hass";
+          ensureDBOwnership = true;
+        }
+      ];
+    };
   };
 
   systemd.tmpfiles.rules = [ "f ${automationsFile} 0644 hass hass -" ];
-
-  services.postgresql = {
-    enable = true;
-    ensureDatabases = [ "hass" ];
-    ensureUsers = [
-      {
-        name = "hass";
-        ensureDBOwnership = true;
-      }
-    ];
-  };
 
   homelab.backup.jobs.home-assistant = {
     at = "00:10";
@@ -69,20 +71,22 @@ in
     config.services.home-assistant.config.http.server_port
   ];
 
-  sops.secrets = {
-    "config-secrets/latitude" = { };
-    "config-secrets/longitude" = { };
-    "config-secrets/elevation" = { };
-  };
+  sops = {
+    secrets = {
+      "config-secrets/latitude" = { };
+      "config-secrets/longitude" = { };
+      "config-secrets/elevation" = { };
+    };
 
-  sops.templates."config-secrets.yaml" = {
-    content = ''
-      latitude: ${config.sops.placeholder."config-secrets/latitude"}
-      longitude: ${config.sops.placeholder."config-secrets/longitude"}
-      elevation: ${config.sops.placeholder."config-secrets/elevation"}
-    '';
-    owner = "hass";
-    group = "hass";
-    path = "/var/lib/hass/secrets.yaml";
+    templates."config-secrets.yaml" = {
+      content = ''
+        latitude: ${config.sops.placeholder."config-secrets/latitude"}
+        longitude: ${config.sops.placeholder."config-secrets/longitude"}
+        elevation: ${config.sops.placeholder."config-secrets/elevation"}
+      '';
+      owner = "hass";
+      group = "hass";
+      path = "/var/lib/hass/secrets.yaml";
+    };
   };
 }

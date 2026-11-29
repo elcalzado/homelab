@@ -14,6 +14,8 @@
     wants = [ "network-online.target" ];
   };
 
-  sops.secrets."recyclarr/radarr-api-key" = { };
-  sops.secrets."recyclarr/sonarr-api-key" = { };
+  sops.secrets = {
+    "recyclarr/radarr-api-key" = { };
+    "recyclarr/sonarr-api-key" = { };
+  };
 }

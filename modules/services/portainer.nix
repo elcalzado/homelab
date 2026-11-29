@@ -8,8 +8,10 @@ let
 in
 {
   sops = {
-    secrets."webui/adminPassword" = { };
-    secrets."portainerAgent/secret" = { };
+    secrets = {
+      "webui/adminPassword" = { };
+      "portainerAgent/secret" = { };
+    };
 
     templates."portainer.env".content = ''
       AGENT_SECRET=${config.sops.placeholder."portainerAgent/secret"}
