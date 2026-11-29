@@ -52,7 +52,11 @@ in
     };
   };
 
-  systemd.tmpfiles.rules = [ "f ${automationsFile} 0644 hass hass -" ];
+  systemd.tmpfiles.settings.home-assistant."${automationsFile}".f = {
+    mode = "0644";
+    user = "hass";
+    group = "hass";
+  };
 
   homelab.backup.jobs.home-assistant = {
     at = "00:10";

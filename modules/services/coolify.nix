@@ -21,22 +21,31 @@ in
   };
 
   systemd = {
-    tmpfiles.rules = [
-      "d /data/coolify        0700 9999 root -"
-    ]
-    ++ map (d: "d ${dataDir}/${d} 0700 9999 root -") [
-      "source"
-      "ssh"
-      "ssh/keys"
-      "ssh/mux"
-      "applications"
-      "databases"
-      "backups"
-      "services"
-      "proxy"
-      "proxy/dynamic"
-      "webhooks-during-maintenance"
-    ];
+    tmpfiles.settings.coolify =
+      lib.genAttrs
+        (
+          [ dataDir ]
+          ++ map (d: "${dataDir}/${d}") [
+            "source"
+            "ssh"
+            "ssh/keys"
+            "ssh/mux"
+            "applications"
+            "databases"
+            "backups"
+            "services"
+            "proxy"
+            "proxy/dynamic"
+            "webhooks-during-maintenance"
+          ]
+        )
+        (_: {
+          d = {
+            mode = "0700";
+            user = "9999";
+            group = "root";
+          };
+        });
 
     services.coolify = {
       description = "Coolify control plane";

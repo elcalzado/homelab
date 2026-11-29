@@ -205,7 +205,15 @@ let
     '';
   };
 
-  mkStagingDirRule = path: "d ${path} 0700 root root -";
+  mkStagingDirEntry =
+    path:
+    lib.nameValuePair path {
+      d = {
+        mode = "0700";
+        user = "root";
+        group = "root";
+      };
+    };
 
   mkOutcomeService =
     {
@@ -369,10 +377,10 @@ in
       };
 
     systemd = {
-      tmpfiles.rules = [
-        (mkStagingDirRule stagingRoot)
-      ]
-      ++ lib.mapAttrsToList (name: _: mkStagingDirRule "${stagingRoot}/${name}") cfg.jobs;
+      tmpfiles.settings.backup = lib.listToAttrs (
+        [ (mkStagingDirEntry stagingRoot) ]
+        ++ lib.mapAttrsToList (name: _: mkStagingDirEntry "${stagingRoot}/${name}") cfg.jobs
+      );
 
       services =
         lib.mapAttrs' (
