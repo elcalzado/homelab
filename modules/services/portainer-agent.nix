@@ -22,18 +22,18 @@ in
     };
   };
 
+  homelab.backup.jobs."${config.networking.hostName}-portainer" = {
+    at = "01:10";
+    trees = [
+      volumeDir
+    ];
+  };
+
   sops = {
     secrets."portainerAgent/secret" = { };
 
     templates."portainer-agent.env".content = ''
       AGENT_SECRET=${config.sops.placeholder."portainerAgent/secret"}
     '';
-  };
-
-  homelab.backup.jobs."${config.networking.hostName}-portainer" = {
-    at = "01:10";
-    trees = [
-      volumeDir
-    ];
   };
 }

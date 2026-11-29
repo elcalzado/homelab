@@ -67,24 +67,6 @@ in
     };
   };
 
-  sops = {
-    secrets = {
-      "schedules-direct/username" = { };
-      "schedules-direct/password" = { };
-      "schedules-direct/lineup" = { };
-    };
-
-    templates."tv_grab_zz_sdjson.conf".content = ''
-      cache=${cacheFile}
-      channel-id-format=default
-      previously-shown-format=date
-      username=${config.sops.placeholder."schedules-direct/username"}
-      password=${config.sops.placeholder."schedules-direct/password"}
-      mode=lineup
-      lineup=${config.sops.placeholder."schedules-direct/lineup"}
-    '';
-  };
-
   systemd = {
     services.xmltv = {
       description = "Fetch TV guide from Schedules Direct";
@@ -116,5 +98,23 @@ in
         RandomizedDelaySec = "1h";
       };
     };
+  };
+
+  sops = {
+    secrets = {
+      "schedules-direct/username" = { };
+      "schedules-direct/password" = { };
+      "schedules-direct/lineup" = { };
+    };
+
+    templates."tv_grab_zz_sdjson.conf".content = ''
+      cache=${cacheFile}
+      channel-id-format=default
+      previously-shown-format=date
+      username=${config.sops.placeholder."schedules-direct/username"}
+      password=${config.sops.placeholder."schedules-direct/password"}
+      mode=lineup
+      lineup=${config.sops.placeholder."schedules-direct/lineup"}
+    '';
   };
 }

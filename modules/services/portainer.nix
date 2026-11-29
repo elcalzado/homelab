@@ -7,17 +7,6 @@ let
   adminPasswordFile = "/run/portainer-admin-password";
 in
 {
-  sops = {
-    secrets = {
-      "webui/adminPassword" = { };
-      "portainerAgent/secret" = { };
-    };
-
-    templates."portainer.env".content = ''
-      AGENT_SECRET=${config.sops.placeholder."portainerAgent/secret"}
-    '';
-  };
-
   virtualisation = {
     podman.enable = true;
 
@@ -47,5 +36,16 @@ in
   homelab.backup.jobs.portainer = {
     at = "01:00";
     trees = [ dataDir ];
+  };
+
+  sops = {
+    secrets = {
+      "webui/adminPassword" = { };
+      "portainerAgent/secret" = { };
+    };
+
+    templates."portainer.env".content = ''
+      AGENT_SECRET=${config.sops.placeholder."portainerAgent/secret"}
+    '';
   };
 }

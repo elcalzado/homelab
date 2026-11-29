@@ -134,18 +134,6 @@ in
     };
   };
 
-  sops.secrets = {
-    "wireguard/privateKey" = { };
-    "webui/passwordHash" = {
-      owner = config.services.qbittorrent.user;
-      restartUnits = [ "qbittorrent.service" ];
-    };
-    "webui/apiKey" = {
-      owner = config.services.qbittorrent.user;
-      restartUnits = [ "qbittorrent.service" ];
-    };
-  };
-
   homelab.backup.jobs.qbittorrent = {
     at = "02:50";
     trees = [
@@ -278,4 +266,16 @@ in
     pkgs.wireguard-tools
     pkgs.libnatpmp
   ];
+
+  sops.secrets = {
+    "wireguard/privateKey" = { };
+    "webui/passwordHash" = {
+      owner = config.services.qbittorrent.user;
+      restartUnits = [ "qbittorrent.service" ];
+    };
+    "webui/apiKey" = {
+      owner = config.services.qbittorrent.user;
+      restartUnits = [ "qbittorrent.service" ];
+    };
+  };
 }

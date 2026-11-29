@@ -126,22 +126,6 @@ let
   };
 in
 {
-  sops = {
-    secrets = {
-      "matrix/accessToken" = { };
-      "matrix/roomId" = { };
-      "backup/gatusToken" = {
-        owner = reporterUser;
-      };
-    };
-
-    templates."gatus.env".content = ''
-      MATRIX_ACCESS_TOKEN=${config.sops.placeholder."matrix/accessToken"}
-      MATRIX_ROOM_ID="'${config.sops.placeholder."matrix/roomId"}'"
-      BACKUP_GATUS_TOKEN=${config.sops.placeholder."backup/gatusToken"}
-    '';
-  };
-
   users = {
     groups.${reporterUser} = { };
 
@@ -299,5 +283,21 @@ in
         path = "/var/lib/private/gatus/data.db";
       }
     ];
+  };
+
+  sops = {
+    secrets = {
+      "matrix/accessToken" = { };
+      "matrix/roomId" = { };
+      "backup/gatusToken" = {
+        owner = reporterUser;
+      };
+    };
+
+    templates."gatus.env".content = ''
+      MATRIX_ACCESS_TOKEN=${config.sops.placeholder."matrix/accessToken"}
+      MATRIX_ROOM_ID="'${config.sops.placeholder."matrix/roomId"}'"
+      BACKUP_GATUS_TOKEN=${config.sops.placeholder."backup/gatusToken"}
+    '';
   };
 }

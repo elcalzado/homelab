@@ -27,6 +27,8 @@
     };
   };
 
+  system.stateVersion = "26.05";
+
   sops = {
     defaultSopsFile = ../../secrets/mainsail.yaml;
 
@@ -40,6 +42,4 @@
       group = "wpa_supplicant";
     };
   };
-
-  system.stateVersion = "26.05";
 }

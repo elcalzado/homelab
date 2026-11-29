@@ -71,6 +71,12 @@ in
     wants = [ "mosquitto.service" ];
   };
 
+  homelab.backup.jobs.zigbee2mqtt = {
+    at = "00:10";
+    trees = [ dataDir ];
+    excludes = [ "secret.yaml" ];
+  };
+
   sops = {
     secrets = {
       "mosquitto/zigbee2mqttPassword" = { };
@@ -87,11 +93,5 @@ in
       group = "zigbee2mqtt";
       path = "${dataDir}/secret.yaml";
     };
-  };
-
-  homelab.backup.jobs.zigbee2mqtt = {
-    at = "00:10";
-    trees = [ dataDir ];
-    excludes = [ "secret.yaml" ];
   };
 }

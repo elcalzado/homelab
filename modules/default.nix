@@ -52,11 +52,6 @@ in
     ];
   };
 
-  sops = {
-    age.keyFile = "/var/lib/sops-nix/key.txt";
-    secrets."guster/passwordHash".neededForUsers = true;
-  };
-
   users = {
     mutableUsers = false;
 
@@ -100,4 +95,9 @@ in
     vim
     rsync
   ];
+
+  sops = {
+    age.keyFile = "/var/lib/sops-nix/key.txt";
+    secrets."guster/passwordHash".neededForUsers = true;
+  };
 }

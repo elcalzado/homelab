@@ -54,17 +54,6 @@ in
     };
   };
 
-  sops = {
-    secrets."velocity/forwardingSecret" = { };
-
-    templates."forwarding.secret" = {
-      content = "${config.sops.placeholder."velocity/forwardingSecret"}";
-      owner = "velocity";
-      group = "velocity";
-      path = "${dataDir}/forwarding.secret";
-    };
-  };
-
   users = {
     groups.velocity = { };
     users.velocity = {
@@ -75,4 +64,15 @@ in
   };
 
   networking.firewall.allowedTCPPorts = [ 25565 ];
+
+  sops = {
+    secrets."velocity/forwardingSecret" = { };
+
+    templates."forwarding.secret" = {
+      content = "${config.sops.placeholder."velocity/forwardingSecret"}";
+      owner = "velocity";
+      group = "velocity";
+      path = "${dataDir}/forwarding.secret";
+    };
+  };
 }

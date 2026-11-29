@@ -356,8 +356,6 @@ in
   };
 
   config = lib.mkIf (cfg.jobs != { }) {
-    sops.secrets."backup/sshKey" = { };
-
     programs.ssh.knownHosts =
       lib.optionalAttrs (cfg.nas.hostKey != null) {
         ${cfg.nas.host} = {
@@ -432,5 +430,7 @@ in
     ]
     ++ lib.concatLists (lib.mapAttrsToList databaseAssertions cfg.jobs)
     ++ lib.concatLists (lib.mapAttrsToList treeAssertions cfg.jobs);
+
+    sops.secrets."backup/sshKey" = { };
   };
 }

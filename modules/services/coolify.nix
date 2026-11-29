@@ -20,8 +20,6 @@ in
     };
   };
 
-  sops.secrets."coolify-env" = { };
-
   systemd = {
     tmpfiles.rules = [
       "d /data/coolify        0700 9999 root -"
@@ -112,4 +110,6 @@ in
     at = "00:50";
     trees = [ "${dataDir}/backups" ];
   };
+
+  sops.secrets."coolify-env" = { };
 }
