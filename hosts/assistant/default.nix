@@ -1,7 +1,7 @@
 { ... }:
 {
   imports = [
-    ../../modules/common.nix
+    ../../modules/default.nix
     ../../modules/services/zwave-js.nix
     ../../modules/services/zigbee2mqtt.nix
   ];

@@ -1,7 +1,7 @@
 { config, ... }:
 {
   imports = [
-    ../../modules/common.nix
+    ../../modules/default.nix
     ../../modules/services/mainsail.nix
   ];
 

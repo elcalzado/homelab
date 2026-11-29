@@ -13,7 +13,7 @@ from one definition.
 ## Layout
 - `hosts/`    per-machine config (services + identity, no platform details)
 - `modules/`  shared building blocks
-  - `common.nix`   baseline for every host
+  - `default.nix`   baseline for every host
   - `disk.nix`     disk set up
   - `lxc.nix`      LXC platform adapter
   - `vm.nix`       VM platform adapter

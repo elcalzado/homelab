@@ -1,7 +1,7 @@
 { ... }:
 {
   imports = [
-    ../../modules/common.nix
+    ../../modules/default.nix
     ../../modules/services/caddy/dmz-proxy.nix
     ../../modules/services/velocity.nix
   ];
