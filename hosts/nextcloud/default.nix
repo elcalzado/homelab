@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   imports = [
     ../../modules/default.nix
     ../../modules/services/nextcloud.nix

@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   imports = [
     ../../modules/default.nix
     ../../modules/services/zwave-js.nix

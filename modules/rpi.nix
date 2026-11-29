@@ -1,8 +1,8 @@
 {
   inputs,
+  isInstaller,
   lib,
   targetConfig,
-  isInstaller,
   ...
 }:
 let

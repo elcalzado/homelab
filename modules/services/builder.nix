@@ -1,6 +1,4 @@
-_:
-
-{
+_: {
   nix = {
     settings = {
       trusted-users = [ "nixbuilder" ];

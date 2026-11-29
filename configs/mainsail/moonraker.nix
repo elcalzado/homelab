@@ -1,4 +1,4 @@
-{
+_: {
   services.moonraker.settings = {
     file_manager.enable_object_processing = true;
 
