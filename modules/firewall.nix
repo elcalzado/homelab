@@ -65,7 +65,10 @@ let
     publishedRulesFor name entry "tcp" entry.tcp ++ publishedRulesFor name entry "udp" entry.udp;
 
   undeclaredPublished =
-    if cfg.mode == "audit" then ''log prefix "fw-audit published undeclared: " accept'' else "drop";
+    if cfg.mode == "audit" then
+      ''log prefix "fw-audit published undeclared: " accept''
+    else
+      ''log prefix "fw-drop published: " drop'';
 
   publishedChain = lib.concatStringsSep "\n" (
     [
