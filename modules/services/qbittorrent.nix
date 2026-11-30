@@ -59,6 +59,8 @@ let
     '';
   };
 
+  forwardedPortSet = "inet qbittorrent-vpn forwarded";
+
   portForward = pkgs.writeShellApplication {
     name = "vpn-portforward";
     runtimeInputs = [
@@ -66,10 +68,12 @@ let
       pkgs.curl
       pkgs.gnused
       pkgs.coreutils
+      pkgs.nftables
     ];
     text = ''
       GATEWAY=${lib.escapeShellArg wgDns}
       WEBUI_PORT=${toString webuiPort}
+      FORWARDED_SET=${lib.escapeShellArg forwardedPortSet}
       ${builtins.readFile ../../scripts/qbittorrent/vpn-portforward.sh}
     '';
   };
@@ -107,7 +111,7 @@ in
             Username = "guster";
             Password_PBKDF2 = webuiPasswordPlaceholder;
             APIKey = webuiApiKeyPlaceholder;
-            LocalHostAuth = false;
+            LocalHostAuth = true;
           };
         };
       };
@@ -134,16 +138,28 @@ in
     };
   };
 
-  homelab.backup.jobs.qbittorrent = {
-    at = "02:50";
-    trees = [
-      resumeDir
-      configDir
-    ];
-    excludes = [
-      "qBittorrent.conf"
-      "lockfile"
-    ];
+  homelab = {
+    backup.jobs.qbittorrent = {
+      at = "02:50";
+      trees = [
+        resumeDir
+        configDir
+      ];
+      excludes = [
+        "qBittorrent.conf"
+        "lockfile"
+      ];
+    };
+
+    firewall.services.qbittorrent = {
+      tcp = [ webuiPort ];
+      udp = [ ];
+      from = [
+        "proxy-lab"
+        "blackstar"
+        "gatus"
+      ];
+    };
   };
 
   systemd = {
@@ -187,6 +203,9 @@ in
           ExecStart = lib.getExe portForward;
           Restart = "always";
           RestartSec = 10;
+          LoadCredential = "apikey:${config.sops.secrets."webui/apiKey".path}";
+          AmbientCapabilities = [ "CAP_NET_ADMIN" ];
+          CapabilityBoundingSet = [ "CAP_NET_ADMIN" ];
           DynamicUser = true;
           NoNewPrivileges = true;
           ProtectSystem = "strict";
@@ -225,44 +244,48 @@ in
       ];
     };
 
-    firewall.enable = false;
-    nftables = {
-      ruleset = ''
-        table inet filter {
+    firewall = {
+      trustedInterfaces = [ "wg0" ];
+      checkReversePath = "loose";
+      extraInputRules = "ip saddr ${vpnEndpointIp} udp sport ${toString vpnEndpointPort} accept";
+    };
+
+    nftables.tables = {
+      qbittorrent-vpn = {
+        family = "inet";
+        content = ''
+          set forwarded {
+            type inet_service
+          }
+
           chain input {
-            type filter hook input priority filter; policy drop;
-
-            iif "lo" accept
+            type filter hook input priority filter; policy accept;
+            iifname != "wg0" accept
             ct state established,related accept
-
-            # WireGuard handshake with the VPN endpoint
-            ip saddr ${vpnEndpointIp} udp sport ${toString vpnEndpointPort} accept
-
-            # All traffic over the tunnel
-            iifname "wg0" accept
-
-            # LAN + management segments (SSH, WebUI, NFS to the NAS, DNS to gateway)
-            ip saddr ${lanNet} accept
-            ip saddr ${mgmtNet} accept
+            meta l4proto { tcp, udp } th dport @forwarded accept
+            drop
           }
+        '';
+      };
 
-          chain forward {
-            type filter hook forward priority filter; policy drop;
-          }
-
+      qbittorrent-killswitch = {
+        family = "inet";
+        content = ''
           chain output {
             type filter hook output priority filter; policy drop;
-
             oif "lo" accept
             ct state established,related accept
-
             ip daddr ${vpnEndpointIp} udp dport ${toString vpnEndpointPort} accept
             oifname "wg0" accept
             ip daddr ${lanNet} accept
             ip daddr ${mgmtNet} accept
           }
-        }
-      '';
+
+          chain forward {
+            type filter hook forward priority filter; policy drop;
+          }
+        '';
+      };
     };
   };
 
