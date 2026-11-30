@@ -20,6 +20,8 @@ _: {
     nameservers = [ "10.0.10.1" ];
   };
 
+  homelab.firewall.mode = "audit";
+
   sops.defaultSopsFile = ../../secrets/manager.yaml;
 
   system.stateVersion = "26.05";

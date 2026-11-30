@@ -13,6 +13,7 @@ in
   imports = [
     inputs.sops-nix.nixosModules.sops
     ./backup.nix
+    ./firewall.nix
   ];
 
   nix.settings = {

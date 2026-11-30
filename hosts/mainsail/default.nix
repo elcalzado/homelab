@@ -27,6 +27,8 @@
     };
   };
 
+  homelab.firewall.mode = "audit";
+
   system.stateVersion = "26.05";
 
   sops = {

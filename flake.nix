@@ -41,7 +41,12 @@
         channel.lib.nixosSystem {
           modules = modules ++ [ { nixpkgs.hostPlatform = system; } ];
           specialArgs = {
-            inherit inputs targetConfig nixos-raspberrypi;
+            inherit
+              inputs
+              targetConfig
+              nixos-raspberrypi
+              fleet
+              ;
             isInstaller = false;
             pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
           };
@@ -136,6 +141,11 @@
         in
         (lib.head cfg.config.networking.interfaces.${interface}.ipv4.addresses).address;
 
+      fleet = lib.mapAttrsToList (_: cfg: {
+        address = primaryAddressOf cfg;
+        services = lib.attrNames cfg.config.homelab.firewall.services;
+      }) hosts;
+
       mkNode =
         output:
         let
@@ -182,7 +192,12 @@
             lib.nameValuePair "${name}-${target}"
               (nixos-raspberrypi.lib.nixosInstaller {
                 specialArgs = {
-                  inherit inputs targetConfig nixos-raspberrypi;
+                  inherit
+                    inputs
+                    targetConfig
+                    nixos-raspberrypi
+                    fleet
+                    ;
                   isInstaller = true;
                   pkgs-unstable = nixpkgs-unstable.legacyPackages.${spec.system};
                 };

@@ -1,7 +1,7 @@
 _: {
   imports = [
     ../../modules/default.nix
-    ../../modules/services/caddy/dmz-proxy.nix
+    ../../modules/services/caddy/proxy-dmz.nix
     ../../modules/services/velocity.nix
   ];
 
@@ -20,6 +20,8 @@ _: {
     };
     nameservers = [ "10.0.50.1" ];
   };
+
+  homelab.firewall.mode = "audit";
 
   sops.defaultSopsFile = ../../secrets/worker.yaml;
 
