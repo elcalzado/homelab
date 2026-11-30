@@ -20,7 +20,18 @@ _: {
     nameservers = [ "10.0.50.1" ];
   };
 
-  homelab.firewall.mode = "audit";
+  homelab.firewall = {
+    mode = "audit";
+    published.minecraft = {
+      tcp = [
+        25565
+        25566
+        25567
+      ];
+      udp = [ ];
+      from = [ "velocity" ];
+    };
+  };
 
   sops.defaultSopsFile = ../../secrets/minebox.yaml;
 

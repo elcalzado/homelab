@@ -63,7 +63,11 @@ in
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ 25565 ];
+  homelab.firewall.services.velocity = {
+    tcp = [ 25565 ];
+    udp = [ ];
+    from = [ "internet" ];
+  };
 
   sops = {
     secrets."velocity/forwardingSecret" = { };

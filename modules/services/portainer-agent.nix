@@ -22,11 +22,19 @@ in
     };
   };
 
-  homelab.backup.jobs."${config.networking.hostName}-portainer" = {
-    at = "01:10";
-    trees = [
-      volumeDir
-    ];
+  homelab = {
+    backup.jobs."${config.networking.hostName}-portainer" = {
+      at = "01:10";
+      trees = [
+        volumeDir
+      ];
+    };
+
+    firewall.published.portainer-agent = {
+      tcp = [ 9001 ];
+      udp = [ ];
+      from = [ "portainer" ];
+    };
   };
 
   sops = {
