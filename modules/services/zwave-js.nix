@@ -17,7 +17,14 @@ in
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ config.services.zwave-js.port ];
+  homelab.firewall.services.zwave-js = {
+    tcp = [ config.services.zwave-js.port ];
+    udp = [ ];
+    from = [
+      "home-assistant"
+      "gatus"
+    ];
+  };
 
   sops = {
     secrets = {
