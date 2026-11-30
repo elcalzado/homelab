@@ -2,7 +2,7 @@
 {
   services.caddy = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
     virtualHosts."localhost".extraConfig = ''
       respond "OK"
       tls internal
