@@ -21,14 +21,29 @@ in
 
   users.users.nextcloud.extraGroups = [ "documents" ];
 
-  homelab.backup.jobs.nextcloud = {
-    at = "00:00";
-    databases = [
-      {
-        engine = "postgres";
-        name = "nextcloud";
-      }
-    ];
+  homelab = {
+    backup.jobs.nextcloud = {
+      at = "00:00";
+      databases = [
+        {
+          engine = "postgres";
+          name = "nextcloud";
+        }
+      ];
+    };
+
+    firewall.services.nextcloud = {
+      tcp = [
+        80
+        443
+      ];
+      udp = [ ];
+      from = [
+        "proxy-lab"
+        "blackstar"
+        "gatus"
+      ];
+    };
   };
 
   systemd = {
@@ -44,11 +59,6 @@ in
       nextcloud-cron.unitConfig.RequiresMountsFor = [ mountDir ];
     };
   };
-
-  networking.firewall.allowedTCPPorts = [
-    80
-    443
-  ];
 
   sops.secrets."webui/adminPass" = { };
 }
