@@ -41,9 +41,17 @@ in
     };
   };
 
-  homelab.backup.jobs.portainer = {
-    at = "01:00";
-    trees = [ dataDir ];
+  homelab = {
+    backup.jobs.portainer = {
+      at = "01:00";
+      trees = [ dataDir ];
+    };
+
+    firewall.services.portainer = {
+      tcp = [ ];
+      udp = [ ];
+      from = [ ];
+    };
   };
 
   sops = {
