@@ -10,7 +10,7 @@ survival = "minebox.home.arpa:25566"
 creative = "minebox.home.arpa:25567"
 
 try = [
-    "lobby"
+    "survival"
 ]
 
 [forced-hosts]
