@@ -89,7 +89,7 @@ in
         isNormalUser = true;
         group = "deploy";
         openssh.authorizedKeys.keys = [
-          ''from="runner.home.arpa",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqCbLUC2OL40NzX9gHg6J7vSC6B+6GFLUXYJcElfcpo deploy@runner''
+          ''from="${lib.concatStringsSep "," config.homelab.firewall.addresses.runner}",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqCbLUC2OL40NzX9gHg6J7vSC6B+6GFLUXYJcElfcpo deploy@runner''
         ];
       };
     };

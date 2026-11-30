@@ -98,6 +98,7 @@ in
       buildMachines = [
         {
           hostName = cfg.builder.host;
+          protocol = "ssh-ng";
           sshUser = "nixbuilder";
           sshKey = config.sops.secrets."builder/sshKey".path;
           systems = [

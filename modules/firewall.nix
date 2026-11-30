@@ -71,6 +71,12 @@ in
       '';
     };
 
+    addresses = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.listOf lib.types.str);
+      readOnly = true;
+      description = "Addresses of every zone and fleet service, for access rules outside the firewall.";
+    };
+
     services = lib.mkOption {
       default = { };
       description = "Services on this host, the ports they listen on, and the zones or services allowed to reach them.";
@@ -96,6 +102,8 @@ in
   };
 
   config = {
+    homelab.firewall.addresses = lib.genAttrs (lib.attrNames zones ++ fleetServices) addressesOf;
+
     networking.firewall.extraInputRules = lib.concatStringsSep "\n" (
       lib.concatLists (lib.mapAttrsToList serviceRules cfg.services)
     );
