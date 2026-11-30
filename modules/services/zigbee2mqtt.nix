@@ -64,17 +64,26 @@ in
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ mqttPort ];
-
   systemd.services.zigbee2mqtt = {
     after = [ "mosquitto.service" ];
     wants = [ "mosquitto.service" ];
   };
 
-  homelab.backup.jobs.zigbee2mqtt = {
-    at = "00:10";
-    trees = [ dataDir ];
-    excludes = [ "secret.yaml" ];
+  homelab = {
+    backup.jobs.zigbee2mqtt = {
+      at = "00:10";
+      trees = [ dataDir ];
+      excludes = [ "secret.yaml" ];
+    };
+
+    firewall.services.mosquitto = {
+      tcp = [ mqttPort ];
+      udp = [ ];
+      from = [
+        "home-assistant"
+        "gatus"
+      ];
+    };
   };
 
   sops = {

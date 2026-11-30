@@ -58,22 +58,30 @@ in
     group = "hass";
   };
 
-  homelab.backup.jobs.home-assistant = {
-    at = "00:10";
-    databases = [
-      {
-        engine = "postgres";
-        name = "hass";
-      }
-    ];
-    trees = [ autoBackupDir ];
-    maxAge = autoBackupStaleAfterHours;
-    maxAgePaths = [ autoBackupDir ];
-  };
+  homelab = {
+    backup.jobs.home-assistant = {
+      at = "00:10";
+      databases = [
+        {
+          engine = "postgres";
+          name = "hass";
+        }
+      ];
+      trees = [ autoBackupDir ];
+      maxAge = autoBackupStaleAfterHours;
+      maxAgePaths = [ autoBackupDir ];
+    };
 
-  networking.firewall.allowedTCPPorts = [
-    config.services.home-assistant.config.http.server_port
-  ];
+    firewall.services.home-assistant = {
+      tcp = [ config.services.home-assistant.config.http.server_port ];
+      udp = [ ];
+      from = [
+        "proxy-lab"
+        "blackstar"
+        "gatus"
+      ];
+    };
+  };
 
   sops = {
     secrets = {

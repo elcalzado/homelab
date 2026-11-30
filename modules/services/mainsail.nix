@@ -30,5 +30,12 @@ _: {
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ 80 ];
+  homelab.firewall.services.mainsail = {
+    tcp = [ 80 ];
+    udp = [ ];
+    from = [
+      "proxy-lab"
+      "blackstar"
+    ];
+  };
 }

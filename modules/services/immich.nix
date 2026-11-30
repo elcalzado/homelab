@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, ... }:
 
 let
   mediaLocation = "/mnt/photos";
@@ -7,20 +7,32 @@ in
   # Web UI on :2283
   services.immich = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
     host = "0.0.0.0";
     group = "photos";
     inherit mediaLocation;
   };
 
-  homelab.backup.jobs.immich = {
-    at = "00:20";
-    databases = [
-      {
-        engine = "postgres";
-        name = "immich";
-      }
-    ];
+  homelab = {
+    backup.jobs.immich = {
+      at = "00:20";
+      databases = [
+        {
+          engine = "postgres";
+          name = "immich";
+        }
+      ];
+    };
+
+    firewall.services.immich = {
+      tcp = [ config.services.immich.port ];
+      udp = [ ];
+      from = [
+        "proxy-lab"
+        "blackstar"
+        "gatus"
+      ];
+    };
   };
 
   systemd = {

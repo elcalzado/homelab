@@ -141,7 +141,7 @@ in
 
   services.gatus = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
     environmentFile = config.sops.templates."gatus.env".path;
 
     settings = {
@@ -288,9 +288,12 @@ in
 
     firewall.services = {
       gatus = {
-        tcp = [ ];
+        tcp = [ config.services.gatus.settings.web.port ];
         udp = [ ];
-        from = [ ];
+        from = [
+          "proxy-lab"
+          "blackstar"
+        ];
       };
 
       ssh.from = [

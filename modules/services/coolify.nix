@@ -7,6 +7,7 @@
 
 let
   dataDir = "/data/coolify";
+  dockerSubnet = lib.head config.homelab.firewall.addresses.coolify-docker;
 in
 {
   virtualisation.docker = {
@@ -79,7 +80,7 @@ in
         install -m 0600 ${config.sops.secrets."coolify-env".path} .env
 
         docker network inspect coolify >/dev/null 2>&1 \
-          || docker network create --attachable coolify
+          || docker network create --attachable --subnet ${dockerSubnet} coolify
 
         docker compose --env-file .env \
           -f docker-compose.yml -f docker-compose.prod.yml \
@@ -94,7 +95,7 @@ in
       isNormalUser = true;
       group = "cooluser";
       openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGtdAALxmQb8kE/NUjnQJoAy4LSjt4lHS6KFywVNSYfj"
+        ''from="${dockerSubnet}" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGtdAALxmQb8kE/NUjnQJoAy4LSjt4lHS6KFywVNSYfj''
       ];
     };
   };
@@ -115,9 +116,40 @@ in
     (lib.hiPrio pkgs.procps)
   ];
 
-  homelab.backup.jobs.coolify = {
-    at = "00:50";
-    trees = [ "${dataDir}/backups" ];
+  homelab = {
+    backup.jobs.coolify = {
+      at = "00:50";
+      trees = [ "${dataDir}/backups" ];
+    };
+
+    firewall = {
+      services.ssh.from = [ "coolify-docker" ];
+
+      published = {
+        coolify = {
+          tcp = [
+            8000
+            6001
+            6002
+          ];
+          udp = [ ];
+          from = [
+            "proxy-dmz"
+            "blackstar"
+          ];
+        };
+
+        coolify-proxy = {
+          tcp = [
+            80
+            443
+            8080
+          ];
+          udp = [ 443 ];
+          from = [ ];
+        };
+      };
+    };
   };
 
   sops.secrets."coolify-env" = { };

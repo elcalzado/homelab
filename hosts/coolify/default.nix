@@ -20,7 +20,7 @@ _: {
     nameservers = [ "10.0.50.1" ];
   };
 
-  homelab.firewall.mode = "audit";
+  homelab.firewall.mode = "enforce";
 
   sops.defaultSopsFile = ../../secrets/coolify.yaml;
 

@@ -18,6 +18,7 @@ let
       "10.0.10.26"
     ];
     blackstar = [ "10.0.100.0/28" ];
+    coolify-docker = [ "172.18.0.0/16" ];
     internet = [ "0.0.0.0/0" ];
     fleet = lib.unique (map (host: host.address) fleet);
   };
@@ -64,7 +65,10 @@ let
     publishedRulesFor name entry "tcp" entry.tcp ++ publishedRulesFor name entry "udp" entry.udp;
 
   undeclaredPublished =
-    if cfg.mode == "audit" then ''log prefix "fw-audit published undeclared: " accept'' else "drop";
+    if cfg.mode == "audit" then
+      ''log prefix "fw-audit published undeclared: " accept''
+    else
+      ''log prefix "fw-drop published: " drop'';
 
   publishedChain = lib.concatStringsSep "\n" (
     [

@@ -28,7 +28,7 @@ _: {
     nameservers = [ "10.0.30.1" ];
   };
 
-  homelab.firewall.mode = "audit";
+  homelab.firewall.mode = "enforce";
 
   sops.defaultSopsFile = ../../secrets/runner.yaml;
 

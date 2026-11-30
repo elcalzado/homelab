@@ -27,7 +27,7 @@
     };
   };
 
-  homelab.firewall.mode = "audit";
+  homelab.firewall.mode = "enforce";
 
   system.stateVersion = "26.05";
 

@@ -47,10 +47,22 @@ in
       trees = [ dataDir ];
     };
 
-    firewall.services.portainer = {
-      tcp = [ ];
-      udp = [ ];
-      from = [ ];
+    firewall = {
+      services.portainer = {
+        tcp = [ ];
+        udp = [ ];
+        from = [ ];
+      };
+
+      published.portainer-ui = {
+        tcp = [ 9443 ];
+        udp = [ ];
+        from = [
+          "proxy-lab"
+          "blackstar"
+          "gatus"
+        ];
+      };
     };
   };
 

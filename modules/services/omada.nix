@@ -8,9 +8,7 @@ let
   omadaHome = "/opt/tplink/EAPController";
   stateDir = "/var/lib/omada";
 
-  httpPort = 8088;
   httpsPort = 8043;
-  portalHttps = 8843;
 
   maxHeap = "2048m";
 
@@ -83,22 +81,44 @@ in
 {
   nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "mongodb-ce";
 
-  homelab.backup.jobs.omada = {
-    at = "01:20";
-    databases = [
-      {
-        engine = "mongodb";
-        name = "mongodump";
-        port = mongodPort;
-      }
-    ];
-    trees = [
-      autoBackupDir
-      keystoreDir
-    ];
-    files = [ propertiesFile ];
-    maxAge = autoBackupStaleAfterHours;
-    maxAgePaths = [ autoBackupDir ];
+  homelab = {
+    backup.jobs.omada = {
+      at = "01:20";
+      databases = [
+        {
+          engine = "mongodb";
+          name = "mongodump";
+          port = mongodPort;
+        }
+      ];
+      trees = [
+        autoBackupDir
+        keystoreDir
+      ];
+      files = [ propertiesFile ];
+      maxAge = autoBackupStaleAfterHours;
+      maxAgePaths = [ autoBackupDir ];
+    };
+
+    firewall.services = {
+      omada-devices = {
+        tcp = lib.range 29810 29817;
+        udp = [
+          29810
+          19810
+        ];
+        from = [ "mgmt" ];
+      };
+
+      omada-ui = {
+        tcp = [ httpsPort ];
+        udp = [ ];
+        from = [
+          "proxy-mgmt"
+          "blackstar"
+        ];
+      };
+    };
   };
 
   users = {
@@ -284,24 +304,5 @@ in
         # Don't add MemoryDenyWriteExecute or SystemCallFilter: they break the JVM JIT and the mongod fork.
       };
     };
-  };
-
-  networking.firewall = {
-    allowedTCPPorts = [
-      httpPort
-      httpsPort
-      portalHttps
-    ];
-    allowedTCPPortRanges = [
-      {
-        from = 29810;
-        to = 29817;
-      }
-    ]; # device adoption / management
-    allowedUDPPorts = [
-      27001
-      29810
-      19810
-    ]; # discovery
   };
 }
