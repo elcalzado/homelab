@@ -158,6 +158,7 @@ in
         "proxy-lab"
         "blackstar"
         "gatus"
+        "sonarr"
       ];
     };
   };
