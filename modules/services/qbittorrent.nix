@@ -160,6 +160,7 @@ in
         "gatus"
         "sonarr"
         "radarr"
+        "prowlarr"
       ];
     };
   };

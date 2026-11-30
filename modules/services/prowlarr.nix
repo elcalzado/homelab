@@ -1,4 +1,4 @@
-_:
+{ config, ... }:
 
 let
   dynamicUserStateDir = "/var/lib/private/prowlarr";
@@ -7,17 +7,31 @@ in
   # Web UI on :9696
   services.prowlarr = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
   };
 
-  homelab.backup.jobs.prowlarr = {
-    at = "02:20";
-    databases = [
-      {
-        engine = "sqlite";
-        path = "${dynamicUserStateDir}/prowlarr.db";
-      }
-    ];
-    files = [ "${dynamicUserStateDir}/config.xml" ];
+  homelab = {
+    backup.jobs.prowlarr = {
+      at = "02:20";
+      databases = [
+        {
+          engine = "sqlite";
+          path = "${dynamicUserStateDir}/prowlarr.db";
+        }
+      ];
+      files = [ "${dynamicUserStateDir}/config.xml" ];
+    };
+
+    firewall.services.prowlarr = {
+      tcp = [ config.services.prowlarr.settings.server.port ];
+      udp = [ ];
+      from = [
+        "proxy-lab"
+        "blackstar"
+        "gatus"
+        "sonarr"
+        "radarr"
+      ];
+    };
   };
 }

@@ -32,6 +32,7 @@ in
         "gatus"
         "bazarr"
         "seerr"
+        "prowlarr"
       ];
     };
   };
