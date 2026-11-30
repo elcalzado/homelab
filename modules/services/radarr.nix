@@ -7,19 +7,33 @@ in
   # Web UI on :7878
   services.radarr = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
     group = "entertainment";
   };
 
-  homelab.backup.jobs.radarr = {
-    at = "02:10";
-    databases = [
-      {
-        engine = "sqlite";
-        path = "${dataDir}/radarr.db";
-      }
-    ];
-    files = [ "${dataDir}/config.xml" ];
+  homelab = {
+    backup.jobs.radarr = {
+      at = "02:10";
+      databases = [
+        {
+          engine = "sqlite";
+          path = "${dataDir}/radarr.db";
+        }
+      ];
+      files = [ "${dataDir}/config.xml" ];
+    };
+
+    firewall.services.radarr = {
+      tcp = [ config.services.radarr.settings.server.port ];
+      udp = [ ];
+      from = [
+        "proxy-lab"
+        "blackstar"
+        "gatus"
+        "bazarr"
+        "seerr"
+      ];
+    };
   };
 
   systemd.services.radarr = {

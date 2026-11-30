@@ -159,6 +159,7 @@ in
         "blackstar"
         "gatus"
         "sonarr"
+        "radarr"
       ];
     };
   };
