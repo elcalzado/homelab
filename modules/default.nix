@@ -21,10 +21,8 @@ in
       "nix-command"
       "flakes"
     ];
-    trusted-users = [
-      "guster"
-      "deploy"
-    ];
+    trusted-users = [ "root" ];
+    extra-trusted-public-keys = [ "builder.home.arpa-1:dubjrvGKdDH8qCEMRSs9WMNjYK+6E+UiKjwZavs8C+o=" ];
   };
 
   services.openssh = {

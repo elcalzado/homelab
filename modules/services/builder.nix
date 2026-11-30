@@ -12,6 +12,11 @@ in
       trusted-users = [ "nixbuilder" ];
       max-jobs = "auto";
       cores = 0;
+      secret-key-files = [ config.sops.secrets."builder/signingKey".path ];
+      extra-substituters = [ "https://nixos-raspberrypi.cachix.org" ];
+      extra-trusted-public-keys = [
+        "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
+      ];
     };
 
     gc = {
@@ -37,4 +42,6 @@ in
 
     groups.nixbuilder = { };
   };
+
+  sops.secrets."builder/signingKey" = { };
 }
