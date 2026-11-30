@@ -33,7 +33,7 @@ _: {
     ];
   };
 
-  homelab.firewall.mode = "audit";
+  homelab.firewall.mode = "enforce";
 
   sops.defaultSopsFile = ../../secrets/qbittorrent.yaml;
 

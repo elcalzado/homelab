@@ -21,7 +21,7 @@ _: {
   };
 
   homelab.firewall = {
-    mode = "audit";
+    mode = "enforce";
     published.minecraft = {
       tcp = [
         25565
