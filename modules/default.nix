@@ -13,6 +13,7 @@ in
   imports = [
     inputs.sops-nix.nixosModules.sops
     ./backup.nix
+    ./firewall.nix
   ];
 
   nix.settings = {
@@ -28,12 +29,21 @@ in
 
   services.openssh = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
     settings = {
       PermitRootLogin = "no";
       PasswordAuthentication = false;
       UseDns = true;
     };
+  };
+
+  homelab.firewall.services.ssh = {
+    tcp = config.services.openssh.ports;
+    udp = [ ];
+    from = [
+      "blackstar"
+      "runner"
+    ];
   };
 
   security.sudo = {
@@ -79,14 +89,17 @@ in
         isNormalUser = true;
         group = "deploy";
         openssh.authorizedKeys.keys = [
-          ''from="runner.home.arpa",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqCbLUC2OL40NzX9gHg6J7vSC6B+6GFLUXYJcElfcpo deploy@runner''
+          ''from="${lib.concatStringsSep "," config.homelab.firewall.addresses.runner}",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqCbLUC2OL40NzX9gHg6J7vSC6B+6GFLUXYJcElfcpo deploy@runner''
         ];
       };
     };
   };
 
-  # No DHCP by default.
-  networking.useDHCP = lib.mkDefault false;
+  networking = {
+    # No DHCP by default.
+    useDHCP = lib.mkDefault false;
+    nftables.enable = true;
+  };
 
   time.timeZone = "America/New_York";
 

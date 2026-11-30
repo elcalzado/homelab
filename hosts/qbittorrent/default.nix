@@ -33,6 +33,8 @@ _: {
     ];
   };
 
+  homelab.firewall.mode = "audit";
+
   sops.defaultSopsFile = ../../secrets/qbittorrent.yaml;
 
   system.stateVersion = "26.05";

@@ -32,6 +32,8 @@ _: {
     ];
   };
 
+  homelab.firewall.mode = "audit";
+
   sops.defaultSopsFile = ../../secrets/nextcloud.yaml;
 
   system.stateVersion = "26.05";

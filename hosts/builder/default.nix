@@ -4,11 +4,6 @@ _: {
     ../../modules/services/builder.nix
   ];
 
-  users.users.nixbuilder.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDvtoguMoRLIXpHSi8Nq6b8z32MUiCX/FIjZBf9Z4HcO nixbuilder@runner"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAOLM3CeBJuj7a8Rf88k/iIkE5+YJrPSrm1d0fc5EnUD nixbuilder@tap-man"
-  ];
-
   networking = {
     hostName = "builder";
     usePredictableInterfaceNames = false;
@@ -24,6 +19,8 @@ _: {
     };
     nameservers = [ "10.0.30.1" ];
   };
+
+  homelab.firewall.mode = "audit";
 
   sops.defaultSopsFile = ../../secrets/builder.yaml;
 

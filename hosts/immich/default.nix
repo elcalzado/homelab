@@ -32,6 +32,8 @@ _: {
     ];
   };
 
+  homelab.firewall.mode = "audit";
+
   sops.defaultSopsFile = ../../secrets/immich.yaml;
 
   system.stateVersion = "26.11";

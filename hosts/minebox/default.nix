@@ -20,6 +20,8 @@ _: {
     nameservers = [ "10.0.50.1" ];
   };
 
+  homelab.firewall.mode = "audit";
+
   sops.defaultSopsFile = ../../secrets/minebox.yaml;
 
   system.stateVersion = "26.05";

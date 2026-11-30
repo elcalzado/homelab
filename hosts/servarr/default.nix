@@ -39,6 +39,8 @@ _: {
     ];
   };
 
+  homelab.firewall.mode = "audit";
+
   sops.defaultSopsFile = ../../secrets/servarr.yaml;
 
   system.stateVersion = "26.05";

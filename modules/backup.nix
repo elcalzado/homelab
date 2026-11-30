@@ -364,6 +364,12 @@ in
   };
 
   config = lib.mkIf (cfg.jobs != { }) {
+    homelab.firewall.services.backup = {
+      tcp = [ ];
+      udp = [ ];
+      from = [ ];
+    };
+
     programs.ssh.knownHosts =
       lib.optionalAttrs (cfg.nas.hostKey != null) {
         ${cfg.nas.host} = {

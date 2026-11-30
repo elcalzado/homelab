@@ -227,7 +227,6 @@ in
 
     firewall.enable = false;
     nftables = {
-      enable = true;
       ruleset = ''
         table inet filter {
           chain input {
