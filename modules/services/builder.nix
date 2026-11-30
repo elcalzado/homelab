@@ -12,6 +12,7 @@ in
       trusted-users = [ "nixbuilder" ];
       max-jobs = "auto";
       cores = 0;
+      secret-key-files = [ config.sops.secrets."builder/signingKey".path ];
     };
 
     gc = {
@@ -37,4 +38,6 @@ in
 
     groups.nixbuilder = { };
   };
+
+  sops.secrets."builder/signingKey" = { };
 }
