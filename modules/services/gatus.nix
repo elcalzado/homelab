@@ -275,14 +275,29 @@ in
     };
   };
 
-  homelab.backup.jobs.gatus = {
-    at = "00:40";
-    databases = [
-      {
-        engine = "sqlite";
-        path = "/var/lib/private/gatus/data.db";
-      }
-    ];
+  homelab = {
+    backup.jobs.gatus = {
+      at = "00:40";
+      databases = [
+        {
+          engine = "sqlite";
+          path = "/var/lib/private/gatus/data.db";
+        }
+      ];
+    };
+
+    firewall.services = {
+      gatus = {
+        tcp = [ ];
+        udp = [ ];
+        from = [ ];
+      };
+
+      ssh.from = [
+        "backup"
+        "proxmox"
+      ];
+    };
   };
 
   sops = {

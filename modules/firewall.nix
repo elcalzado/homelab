@@ -12,7 +12,12 @@ let
     proxy-mgmt = [ "10.0.10.1" ];
     proxy-lab = [ "10.0.30.1" ];
     mgmt = [ "10.0.10.0/27" ];
-    wireguard = [ "10.0.100.0/28" ];
+    proxmox = [
+      "10.0.10.24"
+      "10.0.10.25"
+      "10.0.10.26"
+    ];
+    blackstar = [ "10.0.100.0/28" ];
     internet = [ "0.0.0.0/0" ];
     fleet = lib.unique (map (host: host.address) fleet);
   };

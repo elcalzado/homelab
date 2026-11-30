@@ -15,6 +15,8 @@ _: {
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
+  homelab.firewall.services.ssh.from = [ "gatus" ];
+
   users = {
     users.nixbuilder = {
       isNormalUser = true;

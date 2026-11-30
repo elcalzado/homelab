@@ -36,6 +36,16 @@ in
   };
 
   config = {
+    homelab.firewall.services = {
+      runner = {
+        tcp = [ ];
+        udp = [ ];
+        from = [ ];
+      };
+
+      ssh.from = [ "gatus" ];
+    };
+
     services.github-runners.homelab = {
       enable = true;
       inherit (cfg) url;

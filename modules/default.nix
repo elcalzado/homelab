@@ -29,12 +29,21 @@ in
 
   services.openssh = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
     settings = {
       PermitRootLogin = "no";
       PasswordAuthentication = false;
       UseDns = true;
     };
+  };
+
+  homelab.firewall.services.ssh = {
+    tcp = config.services.openssh.ports;
+    udp = [ ];
+    from = [
+      "blackstar"
+      "runner"
+    ];
   };
 
   security.sudo = {
