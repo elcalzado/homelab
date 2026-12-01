@@ -35,6 +35,8 @@ let
       pkgs.jq
     ];
     text = ''
+      host=$1
+      shift
       read -r success job message <<< "$SSH_ORIGINAL_COMMAND"
 
       if [[ ! "$success" =~ ^(true|false)$ || ! "$job" =~ ^[a-z0-9-]+$ ]]; then
@@ -53,7 +55,7 @@ let
         exit 2
       fi
 
-      url="http://127.0.0.1:${toString config.services.gatus.settings.web.port}/api/v1/endpoints/backups_$job/external?success=$success"
+      url="http://127.0.0.1:${toString config.services.gatus.settings.web.port}/api/v1/endpoints/backups_$host-$job/external?success=$success"
       if [[ -n "$message" ]]; then
         url+="&error=$(jq -rn --arg v "$message" '$v|@uri')"
       fi
@@ -153,8 +155,8 @@ let
 
   backupJobs = import ../../configs/gatus/backup-jobs.nix;
 
-  externalBackup = name: {
-    inherit name;
+  externalBackup = host: job: {
+    name = "${host}/${job}";
     group = "backups";
     token = "\${BACKUP_GATUS_TOKEN}";
     heartbeat = {
@@ -173,7 +175,7 @@ in
       useDefaultShell = true;
       openssh.authorizedKeys.keys = map (
         backupKey:
-        ''restrict,command="${lib.getExe reportReceiver} ${
+        ''restrict,command="${lib.getExe reportReceiver} ${backupKey.host} ${
           lib.concatStringsSep " " (backupJobs.${backupKey.host} or [ ])
         }" ${backupKey.key}''
       ) backupKeys;
@@ -228,7 +230,9 @@ in
         })
       ];
 
-      external-endpoints = map externalBackup (lib.unique (lib.concatLists (lib.attrValues backupJobs)));
+      external-endpoints = lib.concatLists (
+        lib.mapAttrsToList (host: map (externalBackup host)) backupJobs
+      );
     };
   };
 

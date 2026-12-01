@@ -8,7 +8,7 @@
   jellyfin = [ "jellyfin" ];
   mainsail = [ ];
   manager = [ "omada" ];
-  minebox = [ "minebox-portainer" ];
+  minebox = [ "portainer-agent" ];
   nextcloud = [ "nextcloud" ];
   portainer = [ "portainer" ];
   qbittorrent = [ "qbittorrent" ];

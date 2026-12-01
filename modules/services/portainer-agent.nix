@@ -23,7 +23,7 @@ in
   };
 
   homelab = {
-    backup.jobs."${config.networking.hostName}-portainer" = {
+    backup.jobs.portainer-agent = {
       at = "01:10";
       trees = [
         volumeDir
