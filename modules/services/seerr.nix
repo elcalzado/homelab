@@ -22,6 +22,16 @@ in
       files = [ "${dynamicUserStateDir}/settings.json" ];
     };
 
+    monitoring.checks.seerr = {
+      group = "media";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.seerr.port;
+      http = {
+        path = "/";
+        tls = "none";
+      };
+    };
+
     firewall.services.seerr = {
       tcp = [ config.services.seerr.port ];
       udp = [ ];

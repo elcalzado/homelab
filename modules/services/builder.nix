@@ -28,7 +28,16 @@ in
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
-  homelab.firewall.services.ssh.from = [ "gatus" ];
+  homelab = {
+    monitoring.checks.builder = {
+      group = "infrastructure";
+      host = "${config.networking.hostName}.home.arpa";
+      port = lib.head config.services.openssh.ports;
+      http = null;
+    };
+
+    firewall.services.ssh.from = [ "gatus" ];
+  };
 
   users = {
     users.nixbuilder = {

@@ -32,11 +32,18 @@ in
       ];
     };
 
+    monitoring.checks.nextcloud = {
+      group = "documents";
+      host = "${config.networking.hostName}.home.arpa";
+      port = 80;
+      http = {
+        path = "/status.php";
+        tls = "none";
+      };
+    };
+
     firewall.services.nextcloud = {
-      tcp = [
-        80
-        443
-      ];
+      tcp = [ 80 ];
       udp = [ ];
       from = [
         "proxy-lab"

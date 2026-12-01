@@ -1,5 +1,6 @@
 {
   config,
+  fleet,
   lib,
   pkgs,
   ...
@@ -8,17 +9,20 @@
 let
   reporterUser = config.homelab.backup.reporter.user;
 
-  publicKeyOf =
+  backupKeyOf =
     line:
     let
-      matched = builtins.match ".* (ssh-[a-z0-9-]+ [A-Za-z0-9+/=]+ [^ ]+)" line;
+      matched = builtins.match ".* (ssh-[a-z0-9-]+ [A-Za-z0-9+/=]+ backup@([a-z0-9-]+))" line;
     in
     if matched == null then
-      throw "truenas/authorized_keys holds a line with no public key: ${line}"
+      throw "truenas/authorized_keys holds a line with no backup@<host> public key: ${line}"
     else
-      lib.head matched;
+      {
+        key = lib.elemAt matched 0;
+        host = lib.elemAt matched 1;
+      };
 
-  backupPublicKeys = map publicKeyOf (
+  backupKeys = map backupKeyOf (
     lib.filter (line: line != "") (
       lib.splitString "\n" (builtins.readFile ../../truenas/authorized_keys)
     )
@@ -31,6 +35,8 @@ let
       pkgs.jq
     ];
     text = ''
+      host=$1
+      shift
       read -r success job message <<< "$SSH_ORIGINAL_COMMAND"
 
       if [[ ! "$success" =~ ^(true|false)$ || ! "$job" =~ ^[a-z0-9-]+$ ]]; then
@@ -38,7 +44,18 @@ let
         exit 2
       fi
 
-      url="http://127.0.0.1:${toString config.services.gatus.settings.web.port}/api/v1/endpoints/backups_$job/external?success=$success"
+      owned=false
+      for ownedJob in "$@"; do
+        if [[ "$job" == "$ownedJob" ]]; then
+          owned=true
+        fi
+      done
+      if [[ "$owned" != true ]]; then
+        echo "this key may not report backup job $job" >&2
+        exit 2
+      fi
+
+      url="http://127.0.0.1:${toString config.services.gatus.settings.web.port}/api/v1/endpoints/backups_$host-$job/external?success=$success"
       if [[ -n "$message" ]]; then
         url+="&error=$(jq -rn --arg v "$message" '$v|@uri')"
       fi
@@ -89,6 +106,7 @@ let
         alerts
         ;
       conditions = [
+        "[CONNECTED] == true"
         "[STATUS] < 400"
         "[RESPONSE_TIME] < ${toString slowMillis}"
       ];
@@ -113,10 +131,33 @@ let
       conditions = [ "[CONNECTED] == true" ];
     };
 
+  schemeOf = {
+    none = "http";
+    verified = "https";
+    unverified = "https";
+  };
+
+  endpointOf =
+    name: check:
+    if check.http == null then
+      listening {
+        inherit name;
+        inherit (check) group host port;
+      }
+    else
+      web {
+        inherit name;
+        inherit (check) group;
+        url = "${schemeOf.${check.http.tls}}://${check.host}:${toString check.port}${check.http.path}";
+        insecure = check.http.tls == "unverified";
+      };
+
+  fleetEndpoints = lib.concatMap (host: lib.mapAttrsToList endpointOf host.checks) fleet;
+
   backupJobs = import ../../configs/gatus/backup-jobs.nix;
 
-  externalBackup = name: {
-    inherit name;
+  externalBackup = host: job: {
+    name = "${host}/${job}";
     group = "backups";
     token = "\${BACKUP_GATUS_TOKEN}";
     heartbeat = {
@@ -134,8 +175,11 @@ in
       group = reporterUser;
       useDefaultShell = true;
       openssh.authorizedKeys.keys = map (
-        key: ''restrict,command="${lib.getExe reportReceiver}" ${key}''
-      ) backupPublicKeys;
+        backupKey:
+        ''restrict,command="${lib.getExe reportReceiver} ${backupKey.host} ${
+          lib.concatStringsSep " " (backupJobs.${backupKey.host} or [ ])
+        }" ${backupKey.key}''
+      ) backupKeys;
     };
   };
 
@@ -159,79 +203,7 @@ in
         internal-room-id = "\${MATRIX_ROOM_ID}";
       };
 
-      endpoints = [
-        (web {
-          name = "jellyfin";
-          group = "media";
-          url = "http://jellyfin.home.arpa:8096/health";
-        })
-        (web {
-          name = "sonarr";
-          group = "media";
-          url = "http://servarr.home.arpa:8989/ping";
-        })
-        (web {
-          name = "radarr";
-          group = "media";
-          url = "http://servarr.home.arpa:7878/ping";
-        })
-        (web {
-          name = "prowlarr";
-          group = "media";
-          url = "http://servarr.home.arpa:9696/ping";
-        })
-        (web {
-          name = "bazarr";
-          group = "media";
-          url = "http://servarr.home.arpa:6767";
-        })
-        (web {
-          name = "seerr";
-          group = "media";
-          url = "http://servarr.home.arpa:5055";
-        })
-        (web {
-          name = "qbittorrent";
-          group = "media";
-          url = "http://qbittorrent.home.arpa:8080";
-        })
-
-        (web {
-          name = "immich";
-          group = "photos";
-          url = "http://immich.home.arpa:2283/api/server/ping";
-        })
-
-        (web {
-          name = "nextcloud";
-          group = "documents";
-          url = "https://nextcloud.home.arpa";
-        })
-
-        (web {
-          name = "portainer";
-          group = "management";
-          url = "https://portainer.home.arpa:9443";
-          insecure = true;
-        })
-        (web {
-          name = "home-assistant";
-          group = "management";
-          url = "http://hass.home.arpa:8123";
-        })
-        (listening {
-          name = "zwave-js";
-          group = "management";
-          host = "assistant.home.arpa";
-          port = 3000;
-        })
-        (listening {
-          name = "mosquitto";
-          group = "management";
-          host = "assistant.home.arpa";
-          port = 1883;
-        })
-
+      endpoints = fleetEndpoints ++ [
         (web {
           name = "pve1";
           group = "infrastructure";
@@ -257,21 +229,11 @@ in
           url = "https://truenas.home.arpa";
           insecure = true;
         })
-        (listening {
-          name = "runner";
-          group = "infrastructure";
-          host = "runner.home.arpa";
-          port = 22;
-        })
-        (listening {
-          name = "builder";
-          group = "infrastructure";
-          host = "builder.home.arpa";
-          port = 22;
-        })
       ];
 
-      external-endpoints = map externalBackup backupJobs;
+      external-endpoints = lib.concatLists (
+        lib.mapAttrsToList (host: map (externalBackup host)) backupJobs
+      );
     };
   };
 

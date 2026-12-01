@@ -36,14 +36,23 @@ in
   };
 
   config = {
-    homelab.firewall.services = {
-      runner = {
-        tcp = [ ];
-        udp = [ ];
-        from = [ ];
+    homelab = {
+      monitoring.checks.runner = {
+        group = "infrastructure";
+        host = "${config.networking.hostName}.home.arpa";
+        port = lib.head config.services.openssh.ports;
+        http = null;
       };
 
-      ssh.from = [ "gatus" ];
+      firewall.services = {
+        runner = {
+          tcp = [ ];
+          udp = [ ];
+          from = [ ];
+        };
+
+        ssh.from = [ "gatus" ];
+      };
     };
 
     services.github-runners.homelab = {

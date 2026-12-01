@@ -63,10 +63,19 @@ in
     };
   };
 
-  homelab.firewall.services.velocity = {
-    tcp = [ 25565 ];
-    udp = [ ];
-    from = [ "internet" ];
+  homelab = {
+    monitoring.checks.velocity = {
+      group = "infrastructure";
+      host = "${config.networking.hostName}.home.arpa";
+      port = 25565;
+      http = null;
+    };
+
+    firewall.services.velocity = {
+      tcp = [ 25565 ];
+      udp = [ ];
+      from = [ "internet" ];
+    };
   };
 
   sops = {

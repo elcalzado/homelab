@@ -122,6 +122,16 @@ in
       trees = [ "${dataDir}/backups" ];
     };
 
+    monitoring.checks.coolify = {
+      group = "management";
+      host = "${config.networking.hostName}.home.arpa";
+      port = 8000;
+      http = {
+        path = "/";
+        tls = "none";
+      };
+    };
+
     firewall = {
       services.ssh.from = [ "coolify-docker" ];
 
@@ -136,6 +146,7 @@ in
           from = [
             "proxy-dmz"
             "blackstar"
+            "gatus"
           ];
         };
 

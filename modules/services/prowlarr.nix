@@ -22,6 +22,16 @@ in
       files = [ "${dynamicUserStateDir}/config.xml" ];
     };
 
+    monitoring.checks.prowlarr = {
+      group = "media";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.prowlarr.settings.server.port;
+      http = {
+        path = "/ping";
+        tls = "none";
+      };
+    };
+
     firewall.services.prowlarr = {
       tcp = [ config.services.prowlarr.settings.server.port ];
       udp = [ ];

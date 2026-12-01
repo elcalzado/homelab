@@ -23,6 +23,16 @@ in
       files = [ "${dataDir}/config.xml" ];
     };
 
+    monitoring.checks.radarr = {
+      group = "media";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.radarr.settings.server.port;
+      http = {
+        path = "/ping";
+        tls = "none";
+      };
+    };
+
     firewall.services.radarr = {
       tcp = [ config.services.radarr.settings.server.port ];
       udp = [ ];

@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   version = "6.2.10.17";
@@ -100,6 +105,16 @@ in
       maxAgePaths = [ autoBackupDir ];
     };
 
+    monitoring.checks.omada = {
+      group = "management";
+      host = "${config.networking.hostName}.home.arpa";
+      port = httpsPort;
+      http = {
+        path = "/";
+        tls = "unverified";
+      };
+    };
+
     firewall.services = {
       omada-devices = {
         tcp = lib.range 29810 29817;
@@ -116,6 +131,7 @@ in
         from = [
           "proxy-mgmt"
           "blackstar"
+          "gatus"
         ];
       };
     };

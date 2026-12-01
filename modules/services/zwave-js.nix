@@ -17,13 +17,22 @@ in
     };
   };
 
-  homelab.firewall.services.zwave-js = {
-    tcp = [ config.services.zwave-js.port ];
-    udp = [ ];
-    from = [
-      "home-assistant"
-      "gatus"
-    ];
+  homelab = {
+    monitoring.checks.zwave-js = {
+      group = "management";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.zwave-js.port;
+      http = null;
+    };
+
+    firewall.services.zwave-js = {
+      tcp = [ config.services.zwave-js.port ];
+      udp = [ ];
+      from = [
+        "home-assistant"
+        "gatus"
+      ];
+    };
   };
 
   sops = {

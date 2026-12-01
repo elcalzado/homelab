@@ -8,9 +8,9 @@ output_file="$repo_root/configs/gatus/backup-jobs.nix"
 jobs_json="$(nix eval --json "$staged_root#backupJobs")"
 
 {
-  echo "["
-  echo "$jobs_json" | jq -r '.[] | "  \(@json)"'
-  echo "]"
-} > "$output_file"
+  echo "{"
+  echo "$jobs_json" | jq -r 'to_entries[] | "  \(.key) = [ \(.value | map(@json) | join(" ")) ];"'
+  echo "}"
+} | nix run nixpkgs#nixfmt -- - > "$output_file"
 
 git -C "$repo_root" add "$output_file"
