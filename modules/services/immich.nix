@@ -24,6 +24,16 @@ in
       ];
     };
 
+    monitoring.checks.immich = {
+      group = "photos";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.immich.port;
+      http = {
+        path = "/api/server/ping";
+        tls = "none";
+      };
+    };
+
     firewall.services.immich = {
       tcp = [ config.services.immich.port ];
       udp = [ ];

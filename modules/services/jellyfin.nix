@@ -27,6 +27,16 @@ in
       mayBeEmpty = [ "${dataDir}/plugins" ];
     };
 
+    monitoring.checks.jellyfin = {
+      group = "media";
+      host = "${config.networking.hostName}.home.arpa";
+      port = 8096;
+      http = {
+        path = "/health";
+        tls = "none";
+      };
+    };
+
     firewall.services.jellyfin = {
       tcp = [ 8096 ];
       udp = [ ];

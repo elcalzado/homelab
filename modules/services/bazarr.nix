@@ -23,6 +23,16 @@ in
       files = [ "${dataDir}/config/config.yaml" ];
     };
 
+    monitoring.checks.bazarr = {
+      group = "media";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.bazarr.listenPort;
+      http = {
+        path = "/";
+        tls = "none";
+      };
+    };
+
     firewall.services.bazarr = {
       tcp = [ config.services.bazarr.listenPort ];
       udp = [ ];

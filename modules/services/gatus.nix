@@ -1,5 +1,6 @@
 {
   config,
+  fleet,
   lib,
   pkgs,
   ...
@@ -127,6 +128,29 @@ let
       conditions = [ "[CONNECTED] == true" ];
     };
 
+  schemeOf = {
+    none = "http";
+    verified = "https";
+    unverified = "https";
+  };
+
+  endpointOf =
+    name: check:
+    if check.http == null then
+      listening {
+        inherit name;
+        inherit (check) group host port;
+      }
+    else
+      web {
+        inherit name;
+        inherit (check) group;
+        url = "${schemeOf.${check.http.tls}}://${check.host}:${toString check.port}${check.http.path}";
+        insecure = check.http.tls == "unverified";
+      };
+
+  fleetEndpoints = lib.concatMap (host: lib.mapAttrsToList endpointOf host.checks) fleet;
+
   backupJobs = import ../../configs/gatus/backup-jobs.nix;
 
   externalBackup = name: {
@@ -176,79 +200,7 @@ in
         internal-room-id = "\${MATRIX_ROOM_ID}";
       };
 
-      endpoints = [
-        (web {
-          name = "jellyfin";
-          group = "media";
-          url = "http://jellyfin.home.arpa:8096/health";
-        })
-        (web {
-          name = "sonarr";
-          group = "media";
-          url = "http://servarr.home.arpa:8989/ping";
-        })
-        (web {
-          name = "radarr";
-          group = "media";
-          url = "http://servarr.home.arpa:7878/ping";
-        })
-        (web {
-          name = "prowlarr";
-          group = "media";
-          url = "http://servarr.home.arpa:9696/ping";
-        })
-        (web {
-          name = "bazarr";
-          group = "media";
-          url = "http://servarr.home.arpa:6767";
-        })
-        (web {
-          name = "seerr";
-          group = "media";
-          url = "http://servarr.home.arpa:5055";
-        })
-        (web {
-          name = "qbittorrent";
-          group = "media";
-          url = "http://qbittorrent.home.arpa:8080";
-        })
-
-        (web {
-          name = "immich";
-          group = "photos";
-          url = "http://immich.home.arpa:2283/api/server/ping";
-        })
-
-        (web {
-          name = "nextcloud";
-          group = "documents";
-          url = "https://nextcloud.home.arpa";
-        })
-
-        (web {
-          name = "portainer";
-          group = "management";
-          url = "https://portainer.home.arpa:9443";
-          insecure = true;
-        })
-        (web {
-          name = "home-assistant";
-          group = "management";
-          url = "http://hass.home.arpa:8123";
-        })
-        (listening {
-          name = "zwave-js";
-          group = "management";
-          host = "assistant.home.arpa";
-          port = 3000;
-        })
-        (listening {
-          name = "mosquitto";
-          group = "management";
-          host = "assistant.home.arpa";
-          port = 1883;
-        })
-
+      endpoints = fleetEndpoints ++ [
         (web {
           name = "pve1";
           group = "infrastructure";
@@ -273,18 +225,6 @@ in
           group = "infrastructure";
           url = "https://truenas.home.arpa";
           insecure = true;
-        })
-        (listening {
-          name = "runner";
-          group = "infrastructure";
-          host = "runner.home.arpa";
-          port = 22;
-        })
-        (listening {
-          name = "builder";
-          group = "infrastructure";
-          host = "builder.home.arpa";
-          port = 22;
         })
       ];
 

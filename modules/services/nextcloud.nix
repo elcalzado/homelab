@@ -32,6 +32,16 @@ in
       ];
     };
 
+    monitoring.checks.nextcloud = {
+      group = "documents";
+      host = "${config.networking.hostName}.home.arpa";
+      port = 443;
+      http = {
+        path = "/";
+        tls = "verified";
+      };
+    };
+
     firewall.services.nextcloud = {
       tcp = [
         80

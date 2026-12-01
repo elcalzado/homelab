@@ -146,6 +146,7 @@
       fleet = lib.mapAttrsToList (_: cfg: {
         address = primaryAddressOf cfg;
         services = lib.attrNames cfg.config.homelab.firewall.services;
+        checks = cfg.config.homelab.monitoring.checks;
       }) hosts;
 
       mkNode =

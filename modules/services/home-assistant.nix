@@ -72,6 +72,16 @@ in
       maxAgePaths = [ autoBackupDir ];
     };
 
+    monitoring.checks.home-assistant = {
+      group = "management";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.home-assistant.config.http.server_port;
+      http = {
+        path = "/";
+        tls = "none";
+      };
+    };
+
     firewall.services.home-assistant = {
       tcp = [ config.services.home-assistant.config.http.server_port ];
       udp = [ ];

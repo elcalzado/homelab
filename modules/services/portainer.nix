@@ -47,6 +47,16 @@ in
       trees = [ dataDir ];
     };
 
+    monitoring.checks.portainer = {
+      group = "management";
+      host = "${config.networking.hostName}.home.arpa";
+      port = 9443;
+      http = {
+        path = "/";
+        tls = "unverified";
+      };
+    };
+
     firewall = {
       services.portainer = {
         tcp = [ ];

@@ -14,6 +14,7 @@ in
     inputs.sops-nix.nixosModules.sops
     ./backup.nix
     ./firewall.nix
+    ./monitoring.nix
   ];
 
   nix.settings = {

@@ -151,6 +151,16 @@ in
       ];
     };
 
+    monitoring.checks.qbittorrent = {
+      group = "media";
+      host = "${config.networking.hostName}.home.arpa";
+      port = webuiPort;
+      http = {
+        path = "/";
+        tls = "none";
+      };
+    };
+
     firewall.services.qbittorrent = {
       tcp = [ webuiPort ];
       udp = [ ];

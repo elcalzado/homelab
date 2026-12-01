@@ -76,6 +76,13 @@ in
       excludes = [ "secret.yaml" ];
     };
 
+    monitoring.checks.mosquitto = {
+      group = "management";
+      host = "${config.networking.hostName}.home.arpa";
+      port = mqttPort;
+      http = null;
+    };
+
     firewall.services.mosquitto = {
       tcp = [ mqttPort ];
       udp = [ ];

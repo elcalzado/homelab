@@ -23,6 +23,16 @@ in
       files = [ "${dataDir}/config.xml" ];
     };
 
+    monitoring.checks.sonarr = {
+      group = "media";
+      host = "${config.networking.hostName}.home.arpa";
+      port = config.services.sonarr.settings.server.port;
+      http = {
+        path = "/ping";
+        tls = "none";
+      };
+    };
+
     firewall.services.sonarr = {
       tcp = [ config.services.sonarr.settings.server.port ];
       udp = [ ];
