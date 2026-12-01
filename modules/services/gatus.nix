@@ -8,17 +8,20 @@
 let
   reporterUser = config.homelab.backup.reporter.user;
 
-  publicKeyOf =
+  backupKeyOf =
     line:
     let
-      matched = builtins.match ".* (ssh-[a-z0-9-]+ [A-Za-z0-9+/=]+ [^ ]+)" line;
+      matched = builtins.match ".* (ssh-[a-z0-9-]+ [A-Za-z0-9+/=]+ backup@([a-z0-9-]+))" line;
     in
     if matched == null then
-      throw "truenas/authorized_keys holds a line with no public key: ${line}"
+      throw "truenas/authorized_keys holds a line with no backup@<host> public key: ${line}"
     else
-      lib.head matched;
+      {
+        key = lib.elemAt matched 0;
+        host = lib.elemAt matched 1;
+      };
 
-  backupPublicKeys = map publicKeyOf (
+  backupKeys = map backupKeyOf (
     lib.filter (line: line != "") (
       lib.splitString "\n" (builtins.readFile ../../truenas/authorized_keys)
     )
@@ -35,6 +38,17 @@ let
 
       if [[ ! "$success" =~ ^(true|false)$ || ! "$job" =~ ^[a-z0-9-]+$ ]]; then
         echo "expected: <true|false> <job> [message]" >&2
+        exit 2
+      fi
+
+      owned=false
+      for ownedJob in "$@"; do
+        if [[ "$job" == "$ownedJob" ]]; then
+          owned=true
+        fi
+      done
+      if [[ "$owned" != true ]]; then
+        echo "this key may not report backup job $job" >&2
         exit 2
       fi
 
@@ -134,8 +148,11 @@ in
       group = reporterUser;
       useDefaultShell = true;
       openssh.authorizedKeys.keys = map (
-        key: ''restrict,command="${lib.getExe reportReceiver}" ${key}''
-      ) backupPublicKeys;
+        backupKey:
+        ''restrict,command="${lib.getExe reportReceiver} ${
+          lib.concatStringsSep " " (backupJobs.${backupKey.host} or [ ])
+        }" ${backupKey.key}''
+      ) backupKeys;
     };
   };
 
@@ -271,7 +288,7 @@ in
         })
       ];
 
-      external-endpoints = map externalBackup backupJobs;
+      external-endpoints = map externalBackup (lib.unique (lib.concatLists (lib.attrValues backupJobs)));
     };
   };
 

@@ -132,7 +132,9 @@
       hosts = lib.foldl' (acc: name: acc // mkHost name) { } hostNames;
 
       backupJobNamesOf = host: lib.attrNames (host.config.homelab.backup.jobs or { });
-      allBackupJobs = lib.unique (lib.concatLists (lib.mapAttrsToList (_: backupJobNamesOf) hosts));
+      backupJobsByHost = lib.zipAttrsWith (_: jobs: lib.unique (lib.concatLists jobs)) (
+        lib.mapAttrsToList (_: cfg: { ${cfg.config.networking.hostName} = backupJobNamesOf cfg; }) hosts
+      );
 
       primaryAddressOf =
         cfg:
@@ -219,7 +221,7 @@
     {
       nixosConfigurations = hosts;
       deploy = { inherit nodes; };
-      backupJobs = allBackupJobs;
+      backupJobs = backupJobsByHost;
       inherit installerImages;
       checks = lib.mapAttrs (
         system: names: toplevelChecksFor names // deploy-rs.lib.${system}.deployChecks { inherit nodes; }
