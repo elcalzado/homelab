@@ -1,4 +1,5 @@
-_: {
+{ config, lib, ... }:
+{
   imports = [
     ../../modules/default.nix
     ../../modules/services/portainer-agent.nix
@@ -20,16 +21,33 @@ _: {
     nameservers = [ "10.0.50.1" ];
   };
 
-  homelab.firewall = {
-    mode = "enforce";
-    published.minecraft = {
-      tcp = [
-        25565
-        25566
-        25567
-      ];
-      udp = [ ];
-      from = [ "velocity" ];
+  homelab = {
+    monitoring.checks = lib.listToAttrs (
+      map (
+        port:
+        lib.nameValuePair "minecraft-${toString port}" {
+          group = "games";
+          host = "${config.networking.hostName}.home.arpa";
+          inherit port;
+          http = null;
+        }
+      ) config.homelab.firewall.published.minecraft.tcp
+    );
+
+    firewall = {
+      mode = "enforce";
+      published.minecraft = {
+        tcp = [
+          25565
+          25566
+          25567
+        ];
+        udp = [ ];
+        from = [
+          "velocity"
+          "gatus"
+        ];
+      };
     };
   };
 

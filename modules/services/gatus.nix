@@ -106,6 +106,7 @@ let
         alerts
         ;
       conditions = [
+        "[CONNECTED] == true"
         "[STATUS] < 400"
         "[RESPONSE_TIME] < ${toString slowMillis}"
       ];
