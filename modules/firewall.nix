@@ -151,7 +151,8 @@ in
 
     networking = {
       firewall.extraInputRules = lib.concatStringsSep "\n" (
-        lib.concatLists (lib.mapAttrsToList serviceRules cfg.services)
+        lib.optional config.virtualisation.podman.enable ''iifname "podman*" meta l4proto { tcp, udp } th dport 53 accept''
+        ++ lib.concatLists (lib.mapAttrsToList serviceRules cfg.services)
       );
 
       nftables.tables.homelab-published = lib.mkIf containerRuntime {
