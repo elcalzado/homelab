@@ -37,10 +37,18 @@
     firewall = {
       mode = "enforce";
       published.ark = {
-        tcp = [
+        tcp = [ ];
+        udp = [
+          7777
+          7778
           27015
+          7787
+          7788
+          27025
+          7797
+          7798
+          27035
         ];
-        udp = [ ];
         from = [
           "internet"
         ];
