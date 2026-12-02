@@ -1,4 +1,5 @@
 {
+  arkbox = [ "portainer-agent" ];
   assistant = [ "zigbee2mqtt" ];
   builder = [ ];
   coolify = [ "coolify" ];

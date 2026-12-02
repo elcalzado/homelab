@@ -82,3 +82,7 @@ creation_rules:
       age127dhr2drxay0m4yxvl9zflq6gpqarwmn4qxad2hvmfv7x77sfvvqqjrrcg,
       age1sv5zehntfzq7llmvp3ax80604zw0xq6ldkhyqeg0ut5729ktvddsg87wah
 
+  - path_regex: secrets/arkbox\.yaml$
+    age: >-
+      age1060jh4urpgp256n27ul8y8d9rtl8t56ft2xcmusnwfm390ul2pksd55703,
+      age1sv5zehntfzq7llmvp3ax80604zw0xq6ldkhyqeg0ut5729ktvddsg87wah
