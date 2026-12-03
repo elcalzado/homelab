@@ -1,5 +1,4 @@
-{ config, lib, ... }:
-{
+_: {
   imports = [
     ../../modules/default.nix
     ../../modules/services/portainer-agent.nix
@@ -22,18 +21,6 @@
   };
 
   homelab = {
-    monitoring.checks = lib.listToAttrs (
-      map (
-        port:
-        lib.nameValuePair "ark-${toString port}" {
-          group = "games";
-          host = "${config.networking.hostName}.home.arpa";
-          inherit port;
-          http = null;
-        }
-      ) config.homelab.firewall.published.ark.tcp
-    );
-
     firewall = {
       mode = "enforce";
       published.ark = {
