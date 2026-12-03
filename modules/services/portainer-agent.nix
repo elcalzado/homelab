@@ -28,6 +28,9 @@ in
       trees = [
         volumeDir
       ];
+      excludes = [
+        "/*_nobackup"
+      ];
     };
 
     firewall.published.portainer-agent = {
