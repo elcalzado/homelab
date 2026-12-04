@@ -46,8 +46,6 @@ Node names are the keys of `deploy.nodes` in `flake.nix`.
 
 ## 3. If it breaks
 
-See [rollback.md](rollback.md).
-
 ```bash
 git revert <lock-commit> && git push
 ```
