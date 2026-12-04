@@ -23,7 +23,7 @@ Identity + which modules it pulls in. No platform details.
   ];
 
   networking.hostName = "<name>";
-  system.stateVersion = "26.05";    # set once, never change
+  system.stateVersion = "XX.YY";    # set once per host, never change
 }
 ```
 
