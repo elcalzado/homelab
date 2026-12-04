@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  pkgs-unstable,
   ...
 }:
 let
@@ -22,7 +21,7 @@ let
     '';
   };
 
-  package = pkgs-unstable.velocity;
+  package = pkgs.velocity;
 
   server-icon = pkgs.fetchurl {
     url = "https://i.ibb.co/0VG0xybf/server-icon.png";
