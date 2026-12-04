@@ -8,8 +8,6 @@ in
   services.nextcloud = {
     enable = true;
     config = {
-      adminpassFile = config.sops.secrets."webui/adminPass".path;
-      adminuser = "guster";
       dbtype = "pgsql";
     };
     database.createLocally = true;
@@ -66,6 +64,4 @@ in
       nextcloud-cron.unitConfig.RequiresMountsFor = [ mountDir ];
     };
   };
-
-  sops.secrets."webui/adminPass" = { };
 }
