@@ -93,26 +93,43 @@ Jump to Step 3.
 
 ---
 
+## Install images
+
+VMs, PCs, and Raspberry Pis install from an image built from the host's own
+config, so the installer boots with the host's address, hostname, and SSH keys.
+Only the image gets passwordless sudo and root SSH login, for the first deploy.
+SSH is still only allowed from the workstation subnet.
+
+| Platform | Image | Build |
+|---|---|---|
+| VM, PC | ISO | `nix build .#nixosConfigurations.<host>-<target>.config.system.build.images.iso` |
+| Raspberry Pi | SD card | `nix build .#nixosConfigurations.<host>-arm64-rpi.config.system.build.images.sd-card` |
+
+The ISO lands in `result/iso/`, the SD image in `result/sd-image/`.
+
+---
+
 ## Step 2 (VM) — Provision + first deploy
 
 ### 2a. Create the VM
 
-Upload the NixOS **minimal ISO** to Proxmox, then create the VM with
-`proxmox/vm/<name>.sh` (using `proxmox/generate.sh <name> vm`)
-
-### 2b. Make the installer reachable (one manual step)
-
-VLAN 30 has no DHCP, so give the live installer an address and a way in, in the
-VM console:
+Build the host's ISO and upload it to Proxmox's ISO storage as `<name>.iso`:
 
 ```bash
-sudo passwd root && su                    # set a temp root password
-ip addr add <host-ip>/<cidr> dev ens18    # any free IP; check the NIC with `ip link`
-ip route add default via <gateway>
-echo "nameserver <nameserver>" | tee /etc/resolv.conf
+nix build .#nixosConfigurations.<name>-amd64-vm.config.system.build.images.iso
 ```
 
-### 2c. Install from your workstation
+Create the VM with `proxmox/vm/<name>.sh` (using `proxmox/generate.sh <name> vm`),
+then start it. It boots the ISO with the host's own address.
+
+### 2b. Install from your workstation
+
+Set a temporary root password over SSH:
+
+```bash
+ssh guster@<host-ip>
+sudo passwd root
+```
 
 For hosts that use sops, hand the age key to the installer so it's present on
 first boot:
@@ -135,7 +152,62 @@ Jump to Step 3
 
 ---
 
+## Step 2 (PC) — Provision + first deploy
+
+### 2a. Describe the disks
+
+Set the install disk in `hosts/<name>/meta.nix`:
+
+```nix
+{
+  targets = {
+    amd64-pc = {
+      channel = "stable";
+      diskLayout.disks.default = "/dev/nvme0n1";
+    };
+  };
+}
+```
+
+### 2b. Write the ISO to a USB stick
+
+```bash
+nix build .#nixosConfigurations.<name>-amd64-pc.config.system.build.images.iso
+sudo dd if=$(echo result/iso/*.iso) of=/dev/sdX bs=4M conv=fsync status=progress
+```
+
+Disable Secure Boot in the firmware setup, then boot the PC from the USB stick
+in UEFI mode. It comes up with the host's own address.
+
+### 2c. Install from your workstation
+
+Same as the VM, with the PC target:
+
+```bash
+ssh guster@<host-ip>
+sudo passwd root
+```
+
+```bash
+mkdir -p /tmp/extra/var/lib/sops-nix && cp /path/to/key.txt /tmp/extra/var/lib/sops-nix/key.txt
+
+nix run --extra-experimental-features "nix-command flakes"  \
+  github:nix-community/nixos-anywhere --                    \
+  --flake .#<host>-amd64-pc                                 \
+  --extra-files /tmp/extra                                  \
+  root@<host-ip>
+```
+
+Remove the USB stick when the PC reboots. Jump to Step 3
+
+---
+
 ## Step 2 (Raspberry Pi) — Provision + first deploy
+
+Every board boots the same way: the Pi firmware on the SD card's FIRMWARE
+partition loads U-Boot, and U-Boot boots the generation in `/boot` on the SD
+card's second partition. On disko hosts root lives on NVMe, but `/boot` stays
+on the SD card.
 
 If this is being done on the Raspberry Pi with no Ethernet, a temporary SSID and
 PSK must be used.
@@ -156,35 +228,28 @@ networking.wireless.networks."<your-ssid>".psk = "<your-psk>";
 
 ### 2b. Flash the image to the SD card
 
-Create an SD image:
-
 ```bash
-nix build .#installerImages.<host>-arm64-rpi
-```
-
-Flash the image to your SD card:
-
-```bash
-sudo dd if=result/sd-image/nixos-image-<board>.img of=/dev/sdX bs=4096 conv=fsync status=progress
+nix build .#nixosConfigurations.<host>-arm64-rpi.config.system.build.images.sd-card
+sudo dd if=$(echo result/sd-image/*.img) of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 ### 2c. Install from your workstation
 
-Access the target over SSH and install `key.txt`:
+Set a temporary root password over SSH:
 
 ```bash
-ssh guster@<host>.home.arpa
-sudo passwd root                          # temp root password
+ssh guster@<host-ip>
+sudo passwd root
 ```
 
 #### Non-disko
 
-On target over SSH:
+The SD card becomes the system. On target over SSH:
 
 ```bash
-install -d -m700 /var/lib/sops-nix
-cat > /var/lib/sops-nix/key.txt           # paste key, then Ctrl-D
-chmod 600 /var/lib/sops-nix/key.txt
+sudo install -d -m700 /var/lib/sops-nix
+sudo tee /var/lib/sops-nix/key.txt > /dev/null    # paste key, then Ctrl-D
+sudo chmod 600 /var/lib/sops-nix/key.txt
 ```
 
 On workstation:
@@ -205,7 +270,8 @@ first boot:
 mkdir -p /tmp/extra/var/lib/sops-nix && cp /path/to/key.txt /tmp/extra/var/lib/sops-nix/key.txt
 ```
 
-The following command partitions the disk, installs the whole config, and reboots:
+The following command partitions the NVMe, installs the whole config with
+`/boot` on the SD card, and reboots. Leave the SD card in.
 
 ```bash
 nix run --extra-experimental-features "nix-command flakes" \
