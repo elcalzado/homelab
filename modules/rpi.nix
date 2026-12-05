@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -9,6 +10,9 @@ let
   inherit (targetConfig) board;
   usbMode = targetConfig.usbMode or null;
   useDisko = targetConfig.useDisko or false;
+  firmwareLabel = "FIRMWARE";
+  sdRootLabel = "NIXOS_SD";
+  firmwareMountPoint = "/boot/firmware";
 
   raspberryPiCommon = "${inputs.nixos-hardware}/raspberry-pi/common";
 
@@ -44,8 +48,6 @@ let
     .${board};
 
   zero2wGpioSerialConsole = "console=ttyS1,115200n8";
-
-  firmwareMountPoint = if useDisko then "/boot" else "/boot/firmware";
 
   zero2wUsbRoleOverlay = {
     name = "zero2w-usb-dr-mode";
@@ -100,23 +102,31 @@ in
     };
   };
 
-  fileSystems = {
-    "/boot/firmware" = lib.mkIf (!useDisko) {
-      device = "/dev/disk/by-label/FIRMWARE";
+  fileSystems = lib.mkIf (!config.homelab.disk.enable) {
+    ${firmwareMountPoint} = {
+      device = "/dev/disk/by-label/${firmwareLabel}";
       fsType = "vfat";
       options = [ "umask=0077" ];
     };
 
-    "/" = lib.mkIf (!useDisko) {
-      device = "/dev/disk/by-label/NIXOS_SD";
+    "/" = {
+      device = "/dev/disk/by-label/${sdRootLabel}";
       fsType = "ext4";
     };
   };
 
-  disko.devices.nodev."/boot" = lib.mkIf useDisko {
-    fsType = "vfat";
-    device = "/dev/disk/by-label/FIRMWARE";
-    mountOptions = [ "umask=0077" ];
+  disko.devices.nodev = lib.mkIf config.homelab.disk.enable {
+    "/boot" = {
+      fsType = "ext4";
+      device = "/dev/disk/by-label/${sdRootLabel}";
+      mountOptions = [ "noatime" ];
+    };
+
+    ${firmwareMountPoint} = {
+      fsType = "vfat";
+      device = "/dev/disk/by-label/${firmwareLabel}";
+      mountOptions = [ "umask=0077" ];
+    };
   };
 
   homelab.disk = {
