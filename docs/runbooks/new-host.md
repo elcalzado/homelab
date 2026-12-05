@@ -165,7 +165,7 @@ nix build .#installerImages.<host>-arm64-rpi
 Flash the image to your SD card:
 
 ```bash
-sudo dd if=result/sd-image/nixos-image-<board>-<bootloader>.img of=/dev/sdX bs=4096 conv=fsync status=progress
+sudo dd if=result/sd-image/nixos-image-<board>.img of=/dev/sdX bs=4096 conv=fsync status=progress
 ```
 
 ### 2c. Install from your workstation
