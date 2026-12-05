@@ -18,7 +18,8 @@
       extraDomainNames = [ "*.guster.xyz" ];
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";
-      dnsPropagationCheck = true;
+      dnsAuthoritativePropagationCheck = true;
+      dnsRecursivePropagationCheck = false;
       environmentFile = config.sops.templates."acme.env".path;
     };
   };
