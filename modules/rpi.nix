@@ -145,9 +145,12 @@ in
     disabledModules = [ "installer/sd-card/sd-image-aarch64.nix" ];
     imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ];
     homelab.disk.enable = lib.mkImageMediaOverride false;
+    boot.growPartition = true;
+    fileSystems."/".autoResize = true;
     sdImage = {
       firmwareSize = 256;
       compressImage = false;
+      expandOnBoot = false;
       populateRootCommands = ''
         mkdir -p ./files/boot
         ${imageConfig.config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${imageConfig.config.system.build.toplevel} -d ./files/boot
