@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  modulesPath,
   pkgs,
   targetConfig,
   ...
@@ -137,6 +138,20 @@ in
       format = "ext4";
       mountpoint = "/";
       mountOptions = [ "noatime" ];
+    };
+  };
+
+  image.modules.sd-card = imageConfig: {
+    disabledModules = [ "installer/sd-card/sd-image-aarch64.nix" ];
+    imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ];
+    homelab.disk.enable = lib.mkImageMediaOverride false;
+    sdImage = {
+      firmwareSize = 256;
+      compressImage = false;
+      populateRootCommands = ''
+        mkdir -p ./files/boot
+        ${imageConfig.config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${imageConfig.config.system.build.toplevel} -d ./files/boot
+      '';
     };
   };
 

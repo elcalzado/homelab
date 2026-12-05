@@ -36,4 +36,12 @@ in
 
   # No disk definitions by default. Each pc host defines real drives in meta.nix.
   homelab.disk.enable = true;
+
+  image.modules.iso = {
+    homelab.disk.enable = lib.mkImageMediaOverride false;
+    isoImage = {
+      makeEfiBootable = true;
+      makeUsbBootable = true;
+    };
+  };
 }

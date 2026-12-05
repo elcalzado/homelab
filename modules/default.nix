@@ -94,6 +94,21 @@ in
     };
   };
 
+  image.modules =
+    lib.genAttrs
+      [
+        "iso"
+        "sd-card"
+      ]
+      (_: {
+        system.nixos.variant_id = "installer";
+        security.sudo.wheelNeedsPassword = lib.mkImageMediaOverride false;
+        services.openssh.settings = {
+          PermitRootLogin = lib.mkImageMediaOverride "yes";
+          PasswordAuthentication = lib.mkImageMediaOverride true;
+        };
+      });
+
   networking = {
     # No DHCP by default.
     useDHCP = lib.mkDefault false;

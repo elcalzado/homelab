@@ -49,4 +49,12 @@ in
     enable = true;
     defaultDevice = lib.mkDefault "/dev/sda";
   };
+
+  image.modules.iso = {
+    homelab.disk.enable = lib.mkImageMediaOverride false;
+    isoImage = {
+      makeEfiBootable = true;
+      makeUsbBootable = true;
+    };
+  };
 }
