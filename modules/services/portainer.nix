@@ -11,7 +11,7 @@ in
     podman.enable = true;
 
     oci-containers.containers.portainer = {
-      image = "portainer/portainer-ce:2.39.5";
+      image = "docker.io/portainer/portainer-ce:2.45.4";
       autoStart = true;
       ports = [
         "9443:9443"
@@ -22,7 +22,7 @@ in
       ];
       environmentFiles = [ config.sops.templates."portainer.env".path ];
       cmd = [
-        "--trusted-origins=${domain}"
+        "--trusted-origins=https://${domain}"
         "--admin-password-file=${adminPasswordFile}"
       ];
     };
