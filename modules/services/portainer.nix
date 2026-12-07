@@ -11,7 +11,7 @@ in
     podman.enable = true;
 
     oci-containers.containers.portainer = {
-      image = "portainer/portainer-ce:2.45.4";
+      image = "docker.io/portainer/portainer-ce:2.45.4";
       autoStart = true;
       ports = [
         "9443:9443"
