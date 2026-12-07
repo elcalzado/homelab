@@ -22,7 +22,7 @@ in
       ];
       environmentFiles = [ config.sops.templates."portainer.env".path ];
       cmd = [
-        "--trusted-origins=${domain}"
+        "--trusted-origins=https://${domain}"
         "--admin-password-file=${adminPasswordFile}"
       ];
     };
