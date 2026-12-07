@@ -11,7 +11,7 @@ let
     19810
     29810
   ];
-  managementPorts = lib.range 29811 29817;
+  controllerPorts = lib.range 29811 29817;
   firmwareDownloadPorts = [
     httpsPort
     8044
@@ -61,10 +61,10 @@ in
     };
 
     firewall.services = {
-      omada-devices = {
-        tcp = managementPorts ++ firmwareDownloadPorts;
+      omada-controller = {
+        tcp = controllerPorts ++ firmwareDownloadPorts;
         udp = discoveryPorts;
-        from = [ "mgmt" ];
+        from = [ "omada-devices" ];
       };
 
       omada-ui = {
