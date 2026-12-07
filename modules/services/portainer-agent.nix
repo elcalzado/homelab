@@ -8,7 +8,7 @@ in
     podman.enable = true;
 
     oci-containers.containers.portainer-agent = {
-      image = "portainer/agent:2.39.5";
+      image = "portainer/agent:2.45.4";
       autoStart = true;
       ports = [
         "9001:9001"
