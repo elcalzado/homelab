@@ -22,6 +22,9 @@ let
     hardware.firmware = [
       (pkgs.callPackage "${raspberryPiCommon}/raspberry-pi-wireless-firmware.nix" { })
     ];
+    hardware.raspberry-pi.configtxt.deviceTreeOverlays.all = [
+      { vc4-kms-v3d.cma-128 = true; }
+    ];
   };
 
   boardProfile =
