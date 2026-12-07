@@ -98,7 +98,6 @@ Jump to Step 3.
 VMs, PCs, and Raspberry Pis install from an image built from the host's own
 config, so the installer boots with the host's address, hostname, and SSH keys.
 Only the image gets passwordless sudo and root SSH login, for the first deploy.
-SSH is still only allowed from the workstation subnet.
 
 | Platform | Image | Build |
 |---|---|---|
@@ -120,7 +119,7 @@ nix build .#nixosConfigurations.<name>-amd64-vm.config.system.build.images.iso
 ```
 
 Create the VM with `proxmox/vm/<name>.sh` (using `proxmox/generate.sh <name> vm`),
-then start it. It boots the ISO with the host's own address.
+then start it.
 
 ### 2b. Install from your workstation
 
@@ -177,20 +176,27 @@ sudo dd if=$(echo result/iso/*.iso) of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 Disable Secure Boot in the firmware setup, then boot the PC from the USB stick
-in UEFI mode. It comes up with the host's own address.
+in UEFI mode.
 
 ### 2c. Install from your workstation
 
-Same as the VM, with the PC target:
+Set a temporary root password over SSH:
 
 ```bash
 ssh guster@<host-ip>
 sudo passwd root
 ```
 
+For hosts that use sops, hand the age key to the installer so it's present on
+first boot:
+
 ```bash
 mkdir -p /tmp/extra/var/lib/sops-nix && cp /path/to/key.txt /tmp/extra/var/lib/sops-nix/key.txt
+```
 
+The following command partitions the disk, installs the whole config, and reboots:
+
+```bash
 nix run --extra-experimental-features "nix-command flakes"  \
   github:nix-community/nixos-anywhere --                    \
   --flake .#<host>-amd64-pc                                 \
