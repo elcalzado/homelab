@@ -149,7 +149,10 @@ in
     imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ];
     homelab.disk.enable = lib.mkImageMediaOverride false;
     boot.growPartition = true;
-    fileSystems."/".autoResize = true;
+    fileSystems = {
+      "/".autoResize = true;
+      ${firmwareMountPoint}.options = lib.mkImageMediaOverride [ "umask=0077" ];
+    };
     sdImage = {
       firmwareSize = 256;
       compressImage = false;
