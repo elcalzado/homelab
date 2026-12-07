@@ -1,5 +1,5 @@
 {
   targets = {
-    amd64-vm.channel = "unstable";
+    amd64-vm.channel = "stable";
   };
 }

@@ -1,87 +1,136 @@
 {
+  config,
   inputs,
-  isInstaller,
   lib,
+  modulesPath,
+  pkgs,
   targetConfig,
   ...
 }:
 let
   inherit (targetConfig) board;
   usbMode = targetConfig.usbMode or null;
-  useDisko = !isInstaller && (targetConfig.useDisko or false);
+  useDisko = targetConfig.useDisko or false;
+  firmwareLabel = "FIRMWARE";
+  sdRootLabel = "NIXOS_SD";
+  firmwareMountPoint = "/boot/firmware";
 
-  boardModule =
+  raspberryPiCommon = "${inputs.nixos-hardware}/raspberry-pi/common";
+
+  zero2wProfile = {
+    imports = [ raspberryPiCommon ];
+    hardware.firmware = [
+      (pkgs.callPackage "${raspberryPiCommon}/raspberry-pi-wireless-firmware.nix" { })
+    ];
+    hardware.raspberry-pi.configtxt.deviceTreeOverlays.all = [
+      { vc4-kms-v3d.cma-128 = true; }
+    ];
+  };
+
+  boardProfile =
     {
-      rpi-zero2w = inputs.nixos-raspberrypi.nixosModules.raspberry-pi-02.base;
-      rpi-4 = inputs.nixos-raspberrypi.nixosModules.raspberry-pi-4.base;
-      rpi-5 = inputs.nixos-raspberrypi.nixosModules.raspberry-pi-5.base;
+      rpi-zero2w = zero2wProfile;
+      rpi-4 = inputs.nixos-hardware.nixosModules.raspberry-pi-4;
+      rpi-5 = inputs.nixos-hardware.nixosModules.raspberry-pi-5;
     }
     .${board};
 
-  bootloader =
+  boardDeviceTrees =
     {
-      rpi-zero2w = "uboot";
-      rpi-4 = "uboot";
-      rpi-5 = "kernel";
+      rpi-zero2w = "bcm2837-rpi-zero-2-w.dtb";
+      rpi-4 = "bcm2711-rpi-4-b.dtb";
+      rpi-5 = "bcm2712*-rpi-5-b.dtb";
     }
     .${board};
+
+  boardCompatible =
+    {
+      rpi-zero2w = "raspberrypi,model-zero-2-w";
+      rpi-4 = "raspberrypi,4-model-b";
+      rpi-5 = "raspberrypi,5-model-b";
+    }
+    .${board};
+
+  zero2wGpioSerialConsole = "console=ttyS1,115200n8";
+
+  zero2wUsbRoleOverlay = {
+    name = "zero2w-usb-dr-mode";
+    dtsText = ''
+      /dts-v1/;
+      /plugin/;
+
+      / {
+        compatible = "${boardCompatible}";
+
+        fragment@0 {
+          target-path = "/soc/usb@7e980000";
+          __overlay__ {
+            dr_mode = "${usbMode}";
+          };
+        };
+      };
+    '';
+  };
 in
 {
   imports = [
-    boardModule
+    boardProfile
     ./disk.nix
-  ]
-  ++ lib.optionals (!isInstaller) [
-    inputs.nixos-raspberrypi.lib.inject-overlays
   ];
 
   boot = {
-    loader.raspberry-pi = {
-      inherit bootloader;
-      firmwarePath = "/boot/firmware";
+    kernelPackages = pkgs.linuxPackages;
+    loader = {
+      grub.enable = false;
+      generic-extlinux-compatible = {
+        enable = true;
+        useGenerationDeviceTree = true;
+        configurationLimit = 8;
+      };
     };
     zfs.forceImportRoot = false;
-    # UART console for rpi-zero2w
-    kernelParams = lib.mkIf (board == "rpi-zero2w") [ "console=ttyAMA0,115200n8" ];
+    kernelParams = lib.mkIf (board == "rpi-zero2w") [ zero2wGpioSerialConsole ];
   };
 
-  hardware.raspberry-pi.config.all = {
-    dt-overlays = {
-      # Workaround to get Zero 2W to boot; unsure what the cause is though
-      vc4-kms-v3d = lib.mkIf (board == "rpi-zero2w") {
-        enable = false;
-      };
-      # To enable UART serial console; rpi-4 may need the same option
-      miniuart-bt = lib.mkIf (board == "rpi-zero2w") {
-        enable = true;
-      };
-      dwc2 = lib.mkIf (board == "rpi-zero2w" && usbMode != null) {
-        enable = true;
-        params.dr_mode = {
-          enable = true;
-          value = usbMode;
-        };
-      };
+  hardware = {
+    deviceTree = {
+      enable = true;
+      filter = boardDeviceTrees;
+      overlays = lib.optional (board == "rpi-zero2w" && usbMode != null) zero2wUsbRoleOverlay;
+    };
+
+    raspberry-pi.firmware = {
+      enable = true;
+      path = firmwareMountPoint;
+      uboot.enable = true;
     };
   };
 
-  fileSystems = {
-    "/boot/firmware" = lib.mkIf (!useDisko) {
-      device = "/dev/disk/by-label/FIRMWARE";
+  fileSystems = lib.mkIf (!config.homelab.disk.enable) {
+    ${firmwareMountPoint} = {
+      device = "/dev/disk/by-label/${firmwareLabel}";
       fsType = "vfat";
       options = [ "umask=0077" ];
     };
 
-    "/" = lib.mkIf (!useDisko) {
-      device = "/dev/disk/by-label/NIXOS_SD";
+    "/" = {
+      device = "/dev/disk/by-label/${sdRootLabel}";
       fsType = "ext4";
     };
   };
 
-  disko.devices.nodev."/boot/firmware" = lib.mkIf useDisko {
-    fsType = "vfat";
-    device = "/dev/disk/by-label/FIRMWARE";
-    mountOptions = [ "umask=0077" ];
+  disko.devices.nodev = lib.mkIf config.homelab.disk.enable {
+    "/boot" = {
+      fsType = "ext4";
+      device = "/dev/disk/by-label/${sdRootLabel}";
+      mountOptions = [ "noatime" ];
+    };
+
+    ${firmwareMountPoint} = {
+      fsType = "vfat";
+      device = "/dev/disk/by-label/${firmwareLabel}";
+      mountOptions = [ "umask=0077" ];
+    };
   };
 
   homelab.disk = {
@@ -95,8 +144,25 @@ in
     };
   };
 
-  # nvmd/nixos-raspberrypi sets this to true and uses iwd
-  networking.networkmanager.enable = lib.mkForce false;
+  image.modules.sd-card = imageConfig: {
+    disabledModules = [ "installer/sd-card/sd-image-aarch64.nix" ];
+    imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ];
+    homelab.disk.enable = lib.mkImageMediaOverride false;
+    boot.growPartition = true;
+    fileSystems = {
+      "/".autoResize = true;
+      ${firmwareMountPoint}.options = lib.mkImageMediaOverride [ "umask=0077" ];
+    };
+    sdImage = {
+      firmwareSize = 256;
+      compressImage = false;
+      expandOnBoot = false;
+      populateRootCommands = ''
+        mkdir -p ./files/boot
+        ${imageConfig.config.boot.loader.generic-extlinux-compatible.populateCmd} -c ${imageConfig.config.system.build.toplevel} -d ./files/boot
+      '';
+    };
+  };
 
   assertions = [
     {

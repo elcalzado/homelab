@@ -7,7 +7,6 @@ let
 in
 {
   services = {
-    # Web UI on :8123
     home-assistant = {
       enable = true;
       extraComponents = [
@@ -75,7 +74,7 @@ in
     monitoring.checks.home-assistant = {
       group = "management";
       host = "${config.networking.hostName}.home.arpa";
-      port = config.services.home-assistant.config.http.server_port;
+      port = 8123;
       http = {
         path = "/";
         tls = "none";
@@ -83,7 +82,7 @@ in
     };
 
     firewall.services.home-assistant = {
-      tcp = [ config.services.home-assistant.config.http.server_port ];
+      tcp = [ 8123 ];
       udp = [ ];
       from = [
         "proxy-lab"
