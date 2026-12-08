@@ -33,6 +33,11 @@ in
       };
     };
 
+    proxy.sites."sonarr.guster.xyz" = {
+      port = config.services.sonarr.settings.server.port;
+      tls = "none";
+    };
+
     firewall.services.sonarr = {
       tcp = [ config.services.sonarr.settings.server.port ];
       udp = [ ];

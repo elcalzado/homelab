@@ -33,6 +33,11 @@ in
       };
     };
 
+    proxy.sites."bazarr.guster.xyz" = {
+      port = config.services.bazarr.listenPort;
+      tls = "none";
+    };
+
     firewall.services.bazarr = {
       tcp = [ config.services.bazarr.listenPort ];
       udp = [ ];

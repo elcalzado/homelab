@@ -15,6 +15,7 @@ in
     ./backup.nix
     ./firewall.nix
     ./monitoring.nix
+    ./proxy.nix
   ];
 
   nix.settings = {

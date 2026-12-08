@@ -57,6 +57,11 @@ in
       };
     };
 
+    proxy.sites.${domain} = {
+      port = 9443;
+      tls = "unverified";
+    };
+
     firewall = {
       services.portainer = {
         tcp = [ ];

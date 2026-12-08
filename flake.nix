@@ -138,6 +138,7 @@
         address = primaryAddressOf cfg;
         services = lib.attrNames cfg.config.homelab.firewall.services;
         checks = cfg.config.homelab.monitoring.checks;
+        proxySites = cfg.config.homelab.proxy.sites;
       }) hosts;
 
       mkNode =

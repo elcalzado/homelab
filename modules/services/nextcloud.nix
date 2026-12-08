@@ -40,6 +40,11 @@ in
       };
     };
 
+    proxy.sites.${config.services.nextcloud.hostName} = {
+      port = 80;
+      tls = "none";
+    };
+
     firewall.services.nextcloud = {
       tcp = [ 80 ];
       udp = [ ];

@@ -33,6 +33,11 @@ in
       };
     };
 
+    proxy.sites."radarr.guster.xyz" = {
+      port = config.services.radarr.settings.server.port;
+      tls = "none";
+    };
+
     firewall.services.radarr = {
       tcp = [ config.services.radarr.settings.server.port ];
       udp = [ ];

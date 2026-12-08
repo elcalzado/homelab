@@ -34,6 +34,11 @@ in
       };
     };
 
+    proxy.sites."immich.guster.xyz" = {
+      port = config.services.immich.port;
+      tls = "none";
+    };
+
     firewall.services.immich = {
       tcp = [ config.services.immich.port ];
       udp = [ ];
