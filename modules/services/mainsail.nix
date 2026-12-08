@@ -30,12 +30,19 @@ _: {
     };
   };
 
-  homelab.firewall.services.mainsail = {
-    tcp = [ 80 ];
-    udp = [ ];
-    from = [
-      "proxy-lab"
-      "blackstar"
-    ];
+  homelab = {
+    proxy.sites."mainsail.guster.xyz" = {
+      port = 80;
+      tls = "none";
+    };
+
+    firewall.services.mainsail = {
+      tcp = [ 80 ];
+      udp = [ ];
+      from = [
+        "proxy-lab"
+        "blackstar"
+      ];
+    };
   };
 }

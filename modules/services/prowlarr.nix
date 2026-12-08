@@ -32,6 +32,11 @@ in
       };
     };
 
+    proxy.sites."prowlarr.guster.xyz" = {
+      port = config.services.prowlarr.settings.server.port;
+      tls = "none";
+    };
+
     firewall.services.prowlarr = {
       tcp = [ config.services.prowlarr.settings.server.port ];
       udp = [ ];

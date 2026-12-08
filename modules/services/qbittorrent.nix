@@ -161,6 +161,11 @@ in
       };
     };
 
+    proxy.sites."qbittorrent.guster.xyz" = {
+      port = webuiPort;
+      tls = "none";
+    };
+
     firewall.services.qbittorrent = {
       tcp = [ webuiPort ];
       udp = [ ];

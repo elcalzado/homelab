@@ -10,7 +10,6 @@ let
 
   zones = {
     proxy-mgmt = [ "10.0.10.1" ];
-    proxy-lab = [ "10.0.30.1" ];
     mgmt = [ "10.0.10.0/27" ];
     omada-devices = [
       "10.0.10.3"
@@ -24,6 +23,8 @@ let
       "10.0.10.26"
     ];
     blackstar = [ "10.0.100.0/28" ];
+    main = [ "10.0.20.0/26" ];
+    iot = [ "10.0.40.0/24" ];
     internet = [ "0.0.0.0/0" ];
     fleet = lib.unique (map (host: host.address) fleet);
   };

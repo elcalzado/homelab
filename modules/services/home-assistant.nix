@@ -32,7 +32,7 @@ in
         };
         http = {
           use_x_forwarded_for = true;
-          trusted_proxies = [ "10.0.30.1" ];
+          trusted_proxies = config.homelab.firewall.addresses.proxy-lab;
         };
         recorder.db_url = "postgresql://@/hass";
       };
@@ -79,6 +79,11 @@ in
         path = "/";
         tls = "none";
       };
+    };
+
+    proxy.sites."hass.guster.xyz" = {
+      port = 8123;
+      tls = "none";
     };
 
     firewall.services.home-assistant = {

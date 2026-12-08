@@ -3,6 +3,7 @@ _: {
     ../../modules/default.nix
     ../../modules/services/zwave-js.nix
     ../../modules/services/zigbee2mqtt.nix
+    ../../modules/services/caddy/proxy-lab.nix
   ];
 
   networking = {

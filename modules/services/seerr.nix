@@ -32,6 +32,11 @@ in
       };
     };
 
+    proxy.sites."seerr.guster.xyz" = {
+      port = config.services.seerr.port;
+      tls = "none";
+    };
+
     firewall.services.seerr = {
       tcp = [ config.services.seerr.port ];
       udp = [ ];

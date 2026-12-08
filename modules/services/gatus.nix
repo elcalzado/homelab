@@ -248,6 +248,11 @@ in
       ];
     };
 
+    proxy.sites."gatus.guster.xyz" = {
+      port = config.services.gatus.settings.web.port;
+      tls = "none";
+    };
+
     firewall.services = {
       gatus = {
         tcp = [ config.services.gatus.settings.web.port ];

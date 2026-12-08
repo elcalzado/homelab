@@ -37,6 +37,11 @@ in
       };
     };
 
+    proxy.sites."jellyfin.guster.xyz" = {
+      port = 8096;
+      tls = "none";
+    };
+
     firewall.services.jellyfin = {
       tcp = [ 8096 ];
       udp = [ ];
