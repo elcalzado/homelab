@@ -11,7 +11,6 @@ on:
           - arkbox
           - assistant
           - builder
-          - coolify
           - gatus
           - home-assistant
           - immich

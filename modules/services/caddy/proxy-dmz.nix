@@ -24,10 +24,10 @@
 
   services.caddy = {
     virtualHosts = {
-      "coolify.guster.xyz" = {
+      "example.guster.xyz" = {
         useACMEHost = "guster.xyz";
         extraConfig = ''
-          reverse_proxy http://coolify.home.arpa:8000
+          reverse_proxy http://example.home.arpa
         '';
       };
     };

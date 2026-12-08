@@ -2,7 +2,6 @@
   arkbox = [ "portainer-agent" ];
   assistant = [ "zigbee2mqtt" ];
   builder = [ ];
-  coolify = [ "coolify" ];
   gatus = [ "gatus" ];
   home-assistant = [ "home-assistant" ];
   immich = [ "immich" ];

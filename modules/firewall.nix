@@ -24,7 +24,6 @@ let
       "10.0.10.26"
     ];
     blackstar = [ "10.0.100.0/28" ];
-    coolify-docker = [ "172.18.0.0/16" ];
     internet = [ "0.0.0.0/0" ];
     fleet = lib.unique (map (host: host.address) fleet);
   };
