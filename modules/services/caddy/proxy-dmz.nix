@@ -25,7 +25,6 @@
   services.caddy = {
     virtualHosts = {
       "example.guster.xyz" = {
-        useACMEHost = "guster.xyz";
         extraConfig = ''
           reverse_proxy http://example.home.arpa
         '';

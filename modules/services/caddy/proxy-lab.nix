@@ -68,4 +68,29 @@ in
   };
 
   services.caddy.virtualHosts = lib.mkMerge (map virtualHostsOf fleet);
+
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = config.services.caddy.email;
+
+    certs."guster.xyz" = {
+      domain = "guster.xyz";
+      extraDomainNames = [ "*.guster.xyz" ];
+      dnsProvider = "cloudflare";
+      dnsResolver = "1.1.1.1:53";
+      dnsAuthoritativePropagationCheck = true;
+      dnsRecursivePropagationCheck = false;
+      environmentFile = config.sops.templates."acme.env".path;
+    };
+  };
+
+  sops = {
+    secrets = {
+      "acme/cloudflareToken" = { };
+    };
+
+    templates."acme.env".content = ''
+      CLOUDFLARE_DNS_API_TOKEN=${config.sops.placeholder."acme/cloudflareToken"}
+    '';
+  };
 }
