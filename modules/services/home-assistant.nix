@@ -30,10 +30,6 @@ in
           unit_system = "metric";
           time_zone = "America/New_York";
         };
-        http = {
-          use_x_forwarded_for = true;
-          trusted_proxies = config.homelab.firewall.addresses.proxy-lab;
-        };
         recorder.db_url = "postgresql://@/hass";
       };
       extraPackages = ps: with ps; [ psycopg2 ];
