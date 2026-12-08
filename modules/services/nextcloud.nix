@@ -11,9 +11,12 @@ in
       dbtype = "pgsql";
     };
     database.createLocally = true;
-    datadir = dataDir;
+    datadir = "/var/lib/nextcloud";
     hostName = "nextcloud.guster.xyz";
-    settings.trusted_domains = [ "nextcloud.home.arpa" ];
+    settings = {
+      datadirectory = "${dataDir}/data";
+      trusted_domains = [ "nextcloud.home.arpa" ];
+    };
     https = true;
   };
 
@@ -28,6 +31,7 @@ in
           name = "nextcloud";
         }
       ];
+      files = [ "${config.services.nextcloud.datadir}/config/config.php" ];
     };
 
     monitoring.checks.nextcloud = {
