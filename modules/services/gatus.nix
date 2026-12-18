@@ -226,7 +226,7 @@ in
         (web {
           name = "truenas";
           group = "infrastructure";
-          url = "https://truenas.home.arpa";
+          url = "https://truenas.mgmt.internal";
           insecure = true;
         })
       ];
