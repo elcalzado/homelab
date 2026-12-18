@@ -44,6 +44,7 @@ in
         "proxy-lab"
         "blackstar"
         "gatus"
+        "jellyfin"
       ];
     };
   };

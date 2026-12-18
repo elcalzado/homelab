@@ -48,6 +48,7 @@ in
         "bazarr"
         "seerr"
         "prowlarr"
+        "jellyfin"
       ];
     };
   };
