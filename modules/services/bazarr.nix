@@ -26,7 +26,7 @@ in
     monitoring.checks.bazarr = {
       group = "media";
       host = "${config.networking.hostName}.home.arpa";
-      port = config.services.bazarr.listenPort;
+      port = config.services.bazarr.settings.general.port;
       http = {
         path = "/";
         tls = "none";
@@ -34,17 +34,18 @@ in
     };
 
     proxy.sites."bazarr.guster.xyz" = {
-      port = config.services.bazarr.listenPort;
+      port = config.services.bazarr.settings.general.port;
       tls = "none";
     };
 
     firewall.services.bazarr = {
-      tcp = [ config.services.bazarr.listenPort ];
+      tcp = [ config.services.bazarr.settings.general.port ];
       udp = [ ];
       from = [
         "proxy-lab"
         "blackstar"
         "gatus"
+        "jellyfin"
       ];
     };
   };
