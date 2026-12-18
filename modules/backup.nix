@@ -256,7 +256,7 @@ in
 
       hostKey = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
-        default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHe/iN9fN5pBMxZWFDq0f2LkD10c92dvgA8ZkXbESrsd";
+        default = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILAQwPO/EDGIjLsfrwsYOeDebQJME1T3AokzrVhVPsVV";
         description = ''
           SSH host public key, verified on every connection. Set to null to fall
           back to pinning whatever answers the first connection.
