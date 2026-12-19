@@ -10,14 +10,11 @@ in
     home-assistant = {
       enable = true;
       extraComponents = [
-        "analytics"
-        "google_translate"
         "met"
-        "radio_browser"
-        "shopping_list"
         "isal"
         "zwave_js"
         "mqtt"
+        "esphome"
       ];
       customComponents = [ pkgs.home-assistant-custom-components.alarmo ];
       config = {
